@@ -17,6 +17,37 @@ Mind of Theseus is a decision engine designed to use multiple methods and models
 - **Confidence & Explanation**: Every decision includes a certainty level and natural language rationale.
 - **Models**: Provide data or predictions from different sources (AI, statistical, rules).
 - **Extensible**: Easily add new methods and models.
+- **Integrations**:
+  - `GlainModel`: Integration with the Glain context engine.
+  - `MindOTTool`: Integration with SenBot as a registered tool.
+
+## Integrations
+
+### Glain Integration
+
+Use `GlainModel` to provide context-aware data for your decisions.
+
+```python
+from mindot.integration import GlainModel
+
+glain_model = GlainModel("KnowledgeBase", db_path="my_context.db")
+# The model will use Glain to query for context during evaluation
+```
+
+### SenBot Integration
+
+Expose MindOT to your SenBot agents.
+
+```python
+from mindot.integration import MindOTTool
+from mindot.core import Engine
+
+engine = Engine([...])
+mindot_tool = MindOTTool(engine)
+
+# Add to SenBot agent tools
+# agent.add_tool(mindot_tool)
+```
 
 ## Basic Usage
 
