@@ -11,11 +11,15 @@ authors = [
     { name = "Solubrew" }
 ]
 requires-python = ">=3.8"
+license = "MIT"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
+
+[tool.setuptools.packages.find]
+include = ["mindot*"]
+exclude = ["test_mindot*"]
 
 [project.urls]
 "Homepage" = "https://github.com/solubrew/mindot"
