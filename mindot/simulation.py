@@ -1,52 +1,76 @@
 import random
-from typing import Dict, Any, List, Callable
+from typing import Dict, Any, List, Callable, Optional
 from .core import Method, Decision
 
-class OutcomeSimulator(Method):
+class MultiAgentSimulator(Method):
     """
-    Outcome Simulator: Monte Carlo simulations, scenario modeling, "what-if" analysis.
+    Multi-Agent Simulation: Simulates outcomes based on the capabilities of multiple subagents.
     """
-    def __init__(self, name: str, iterations: int = 1000):
+    def __init__(self, name: str, agents: Optional[List[Dict[str, Any]]] = None, iterations: int = 100):
         super().__init__(name)
+        self.agents = agents or []
         self.iterations = iterations
+
+    def add_agent(self, agent: Dict[str, Any]):
+        self.agents.append(agent)
 
     def evaluate(self, context: Dict[str, Any]) -> Decision:
         """
-        Expects context:
-        - 'options': List of Dicts
-        - 'simulate_fn': Callable that takes (option, context) and returns a simulated score/outcome
+        Expects context to have 'tasks' (list of dicts).
+        Each task may require certain capabilities.
+        Agents have capabilities and success probabilities.
         """
-        options = context.get("options", [])
-        simulate_fn = context.get("simulate_fn")
-        
-        if not options or not simulate_fn:
-            return Decision(outcome=None, confidence=0.0, explanation="Missing options or simulate_fn.")
+        tasks = context.get("tasks", [])
+        if not tasks or not self.agents:
+            return Decision(outcome=None, confidence=0.0, explanation="Missing tasks or agents for simulation.")
 
-        results = {}
-        for option in options:
-            option_name = option.get("name", str(option))
-            sim_scores = []
-            for _ in range(self.iterations):
-                sim_scores.append(simulate_fn(option, context))
+        simulation_results = {}
+        for task in tasks:
+            task_name = task.get("name", "Unnamed Task")
+            agent_outcomes = []
             
-            avg_score = sum(sim_scores) / len(sim_scores)
-            success_rate = sum(1 for s in sim_scores if s > 0) / len(sim_scores)
-            results[option_name] = {
-                "avg_score": avg_score,
-                "success_rate": success_rate,
-                "option": option
-            }
+            for agent in self.agents:
+                agent_name = agent.get("name", "Unknown Agent")
+                successes = 0
+                
+                # Check capability match
+                required_cap = task.get("required_capability")
+                agent_caps = agent.get("capabilities", [])
+                
+                capability_multiplier = 1.0
+                if required_cap and required_cap not in agent_caps:
+                    capability_multiplier = 0.1 # Significant penalty for missing capability
+                
+                base_success_prob = agent.get("success_probability", 0.5)
+                
+                for _ in range(self.iterations):
+                    if random.random() < (base_success_prob * capability_multiplier):
+                        successes += 1
+                
+                agent_outcomes.append({
+                    "agent": agent_name,
+                    "success_rate": successes / self.iterations
+                })
+            
+            simulation_results[task_name] = agent_outcomes
 
-        # Pick option with highest average score
-        best_option_name = max(results, key=lambda k: results[k]["avg_score"])
-        best_data = results[best_option_name]
+        # Ranking tasks based on average success rate across all agents
+        task_rankings = []
+        for task_name, outcomes in simulation_results.items():
+            avg_success = sum(o["success_rate"] for o in outcomes) / len(outcomes)
+            task_rankings.append({"task": task_name, "avg_success": avg_success})
         
-        explanation = f"Best simulated option is {best_option_name} with an average score of {best_data['avg_score']:.2f}."
-        reasoning = {"sim_results": results}
+        task_rankings.sort(key=lambda x: x["avg_success"], reverse=True)
+        
+        explanation = f"Top-ranked task based on multi-agent simulation is {task_rankings[0]['task']}."
+        reasoning = {
+            "task_rankings": task_rankings,
+            "detailed_simulations": simulation_results
+        }
         
         return Decision(
-            outcome=best_data["option"],
-            confidence=best_data["success_rate"],
+            outcome=task_rankings,
             explanation=explanation,
-            reasoning=reasoning
+            reasoning=reasoning,
+            metadata={"agent_count": len(self.agents)}
         )
