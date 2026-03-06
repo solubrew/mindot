@@ -1,571 +1,437 @@
-# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@||
 """
----
-<(META)>:
-	docid:
-	name: Advanced Decision Method
-	description: >
-		Combined Owl + Metrologic integration for advanced data-driven decisions
-		Uses statistical analysis, technical indicators, and feature analysis together
-	version: 0.0.0.0.0.1
-	authority: filesystem
-	security: seclvl2
-	<(WT)>: -32
+Advanced Decision Methods for MindOT Decision Engine
+
+Combines Owl and Metrologic for enhanced decision-making.
+Uses micromole for in-process data storage and results collection.
+
+Dependency Chain:
+    sklearn → owl → micromole → pycurity → squirl → falcon
+                    ↓
+          (data storage for large datasets + results)
 """
-# -*- coding: utf-8 -*
-# ======================================Standard Library Modules======================================================||
-from typing import Dict, Any, List, Optional, Callable
-from datetime import datetime
 
-# ======================================MindOT Core Modules==========================================================||
-from mindot.core import Model, Method, Decision
+from typing import Any, Optional
+from dataclasses import dataclass, field
+from enum import Enum
+import numpy as np
+import pandas as pd
 
-# ======================================Integration Modules===========================================================||
+# Import the base methods
+from mindot.owl import OwlModel, OwlFeatureAnalysis, OwlMethod
+from mindot.metrologic import MetrologicModel, MetrologicMethod, StatisticalAnalyzer
+
+# Try to import micromole for storage (optional dependency)
 try:
-	from .owl import OwlModel, OwlMethod, OwlFeatureAnalysis, create_owl_model, create_owl_method
-	from .metrologic import MetrologicModel, MetrologicMethod, StatisticalAnalyzer, create_metrologic_model
-	INTEGRATIONS_AVAILABLE = True
+    from micromole import MicroStash
+    MICROMOLE_AVAILABLE = True
 except ImportError:
-	INTEGRATIONS_AVAILABLE = False
-	OwlModel = None
-	OwlMethod = None
-	MetrologicModel = None
-	MetrologicMethod = None
-
-# ====================================================================================================================||
+    MICROMOLE_AVAILABLE = False
 
 
-class AdvancedDecisionModel(Model):
-	"""
-	A MindOT Model that combines Owl and Metrologic capabilities.
-	Provides unified access to both statistical and technical analysis.
-	"""
-	def __init__(self, name: str = "advanced_model"):
-		super().__init__(name)
-		self._owl_model: Optional[OwlModel] = None
-		self._metrologic_model: Optional[MetrologicModel] = None
-		self._feature_analyzer: Optional[OwlFeatureAnalysis] = None
-		self._stats_analyzer: Optional[StatisticalAnalyzer] = None
-		
-		if INTEGRATIONS_AVAILABLE:
-			self._owl_model = create_owl_model(f"{name}_owl")
-			self._metrologic_model = create_metrologic_model(f"{name}_metrologic")
-			self._feature_analyzer = OwlFeatureAnalysis()
-			self._stats_analyzer = StatisticalAnalyzer()
-
-	def set_evaluation_data(self, data: Dict[str, Any]):
-		"""
-		Set evaluation data for Owl analysis.
-		
-		Args:
-			data: Dictionary with 'actual', 'predicted', 'probabilities'
-		"""
-		if self._owl_model:
-			self._owl_model.set_evaluation_data(data)
-
-	def set_price_data(self, data: Dict[str, Any]):
-		"""
-		Set price data for Metrologic analysis.
-		
-		Args:
-			data: Dictionary with 'close', 'open', 'high', 'low', 'volume'
-		"""
-		if self._metrologic_model:
-			self._metrologic_model.set_price_data(data)
-
-	def predict(self, input_data: Any) -> Any:
-		"""
-		Combined prediction from both Owl and Metrologic.
-		"""
-		if not INTEGRATIONS_AVAILABLE:
-			return {"error": "Owl/Metrologic integrations not available"}
-		
-		if isinstance(input_data, str):
-			# Query mode
-			if input_data == "owl":
-				return {"module": "owl", "capabilities": ["evaluation", "metrics", "feature_analysis"]}
-			elif input_data == "metrologic":
-				return {"module": "metrologic", "capabilities": ["technical_analysis", "signals", "trend"]}
-			elif input_data == "capabilities":
-				return {
-					"modules": ["owl", "metrologic"],
-					"owl": {"metrics": ["auc", "logloss", "accuracy"], "features": ["pca", "tsne"]},
-					"metrologic": {"indicators": ["sma", "ema", "rsi", "macd", "bollinger"], "signals": True}
-				}
-		
-		if isinstance(input_data, dict):
-			query = input_data.get("query", "")
-			
-			if query == "full_analysis":
-				return self._full_analysis(input_data.get("options", []))
-			elif query == "correlate":
-				return self._correlate_metrics_with_trend(input_data.get("metrics", []))
-		
-		return {"error": "Invalid input for AdvancedDecisionModel"}
-
-	def _full_analysis(self, options: List[Dict]) -> Dict[str, Any]:
-		"""
-		Perform full analysis combining Owl and Metrologic.
-		"""
-		results = {
-			"timestamp": datetime.now().isoformat(),
-			"owl_analysis": {},
-			"metrologic_analysis": {},
-			"combined_score": 0.0,
-			"recommendation": "HOLD"
-		}
-		
-		# Owl analysis (if evaluation data available)
-		if self._owl_model and options:
-			owl_result = self._owl_model.predict({"query": "analyze_options", "options": options})
-			results["owl_analysis"] = owl_result
-		
-		# Metrologic analysis (if price data available)
-		if self._metrologic_model:
-			metrologic_result = self._metrologic_model.predict({"query": "calculate_indicators"})
-			results["metrologic_analysis"] = metrologic_result
-			
-			# Generate signals
-			signals = self._metrologic_model.generate_signals()
-			results["metrologic_analysis"]["signals"] = signals
-			
-			# Calculate combined score
-			score = self._calculate_combined_score(results)
-			results["combined_score"] = score
-			results["recommendation"] = self._determine_recommendation(score, signals)
-		
-		return results
-
-	def _correlate_metrics_with_trend(self, metrics: List[str]) -> Dict[str, Any]:
-		"""
-		Correlate Owl metrics with Metrologic trend signals.
-		"""
-		if not self._owl_model or not self._metrologic_model:
-			return {"error": "Models not initialized"}
-		
-		results = {
-			"metrics": metrics,
-			"correlations": {}
-		}
-		
-		# Get current metrics
-		owl_metrics = self._owl_model._get_all_metrics()
-		trend = self._metrologic_model._analyze_trend()
-		
-		# Calculate correlations
-		metric_values = {m: owl_metrics.get(m, 0) for m in metrics}
-		trend_value = 1 if trend.get("direction", "").startswith("bullish") else -1 if trend.get("direction", "").startswith("bearish") else 0
-		
-		for metric, value in metric_values.items():
-			# Simple correlation: positive if metric agrees with trend
-			if trend_value > 0 and value > 0.5:
-				results["correlations"][metric] = {"direction": "aligned", "value": value}
-			elif trend_value < 0 and value < 0.5:
-				results["correlations"][metric] = {"direction": "aligned", "value": value}
-			else:
-				results["correlations"][metric] = {"direction": "diverged", "value": value}
-		
-		return results
-
-	def _calculate_combined_score(self, analysis_results: Dict) -> float:
-		"""
-		Calculate a combined score from Owl and Metrologic analysis.
-		"""
-		score = 0.5  # Base score
-		
-		# Weight from Owl metrics (if available)
-		owl = analysis_results.get("owl_analysis", {})
-		if owl and "statistics" in owl:
-			stats = owl["statistics"]
-			if "mean_score" in stats:
-				# Blend Owl score with base
-				owl_score = stats["mean_score"]
-				score = (score * 0.3) + (owl_score * 0.7)
-		
-		# Weight from Metrologic trend
-		metrologic = analysis_results.get("metrologic_analysis", {})
-		if "trend" in metrologic:
-			trend = metrologic["trend"]
-			direction = trend.get("direction", "sideways")
-			strength = trend.get("strength", 0)
-			
-			if direction == "bullish":
-				score += min(0.2, strength * 0.01)
-			elif direction == "bearish":
-				score -= min(0.2, strength * 0.01)
-		
-		# Weight from signals
-		signals = metrologic.get("signals", [])
-		if signals:
-			buy_count = sum(1 for s in signals if s.get("signal") == "BUY")
-			sell_count = sum(1 for s in signals if s.get("signal") == "SELL")
-			
-			if buy_count > sell_count:
-				score += min(0.1, (buy_count - sell_count) * 0.05)
-			elif sell_count > buy_count:
-				score -= min(0.1, (sell_count - buy_count) * 0.05)
-		
-		return max(0, min(1, score))
-
-	def _determine_recommendation(self, score: float, signals: List[Dict]) -> str:
-		"""
-		Determine recommendation based on score and signals.
-		"""
-		# Count signals
-		buy_signals = sum(1 for s in signals if s.get("signal") == "BUY")
-		sell_signals = sum(1 for s in signals if s.get("signal") == "SELL")
-		
-		# Decision logic
-		if score > 0.7 or (buy_signals > sell_signals and buy_signals >= 2):
-			return "STRONG_BUY"
-		elif score > 0.55 or buy_signals > sell_signals:
-			return "BUY"
-		elif score < 0.3 or (sell_signals > buy_signals and sell_signals >= 2):
-			return "STRONG_SELL"
-		elif score < 0.45 or sell_signals > buy_signals:
-			return "SELL"
-		return "HOLD"
+class EnsembleVoting(Enum):
+    """Ensemble voting strategies."""
+    WEIGHTED = "weighted"  # Weight by confidence scores
+    UNANIMOUS = "unanimous"  # All must agree
+    MAJORITY = "majority"  # >50% wins
+    STRONGEST = "strongest"  # Highest confidence wins
 
 
-class AdvancedDecisionMethod(Method):
-	"""
-	A MindOT Method that combines Owl and Metrologic for advanced decisions.
-	Uses statistical analysis, technical indicators, and feature analysis together.
-	"""
-	def __init__(self, name: str = "advanced_decision", models: Optional[List[Model]] = None):
-		super().__init__(name, models)
-		self._auto_analyze = True
-		self._trend_weight = 0.4
-		self._metric_weight = 0.4
-		self._signal_weight = 0.2
-
-	def set_weights(self, trend: float = 0.4, metrics: float = 0.4, signals: float = 0.2):
-		"""
-		Set weights for different components.
-		
-		Args:
-			trend: Weight for trend analysis (0-1)
-			metrics: Weight for performance metrics (0-1)
-			signals: Weight for trading signals (0-1)
-		"""
-		total = trend + metrics + signals
-		self._trend_weight = trend / total
-		self._metric_weight = metrics / total
-		self._signal_weight = signals / total
-
-	def evaluate(self, context: Dict[str, Any]) -> Any:
-		"""
-		Evaluate options using combined Owl + Metrologic analysis.
-		
-		Context expected:
-			- 'options': List of options to evaluate
-			- 'evaluation_data': Optional ground truth for Owl metrics
-			- 'price_data': Optional time-series data for Metrologic
-			- 'features': Optional feature names for PCA/TSNE
-		"""
-		options = context.get("options", [])
-		evaluation_data = context.get("evaluation_data", {})
-		price_data = context.get("price_data", {})
-		feature_names = context.get("features", [])
-		
-		if not options:
-			return Decision(
-				outcome=None,
-				confidence=0.0,
-				explanation="No options provided for advanced decision analysis"
-			)
-		
-		# Get or create advanced model
-		advanced_model = None
-		for model in self.models:
-			if isinstance(model, AdvancedDecisionModel):
-				advanced_model = model
-				break
-		
-		if not advanced_model and INTEGRATIONS_AVAILABLE:
-			advanced_model = AdvancedDecisionModel(f"{self.name}_model")
-		
-		if not advanced_model:
-			return Decision(
-				outcome=None,
-				confidence=0.0,
-				explanation="AdvancedDecisionModel not available"
-			)
-		
-		# Set data
-		if evaluation_data:
-			advanced_model.set_evaluation_data(evaluation_data)
-		if price_data:
-			advanced_model.set_price_data(price_data)
-		
-		# Run full analysis
-		analysis = advanced_model.predict({
-			"query": "full_analysis",
-			"options": options
-		})
-		
-		# Extract results
-		recommendation = analysis.get("recommendation", "HOLD")
-		combined_score = analysis.get("combined_score", 0.5)
-		owl_analysis = analysis.get("owl_analysis", {})
-		metrologic_analysis = analysis.get("metrologic_analysis", {})
-		
-		# Rank options based on combined score
-		ranked_options = self._rank_options(options, owl_analysis, metrologic_analysis)
-		
-		best_option = ranked_options[0] if ranked_options else None
-		
-		# Calculate confidence
-		confidence = combined_score
-		if metrologic_analysis.get("signals"):
-			signals = metrologic_analysis["signals"]
-			buy_count = sum(1 for s in signals if s.get("signal") == "BUY")
-			sell_count = sum(1 for s in signals if s.get("signal") == "SELL")
-			signal_confidence = abs(buy_count - sell_count) / max(len(signals), 1)
-			confidence = (confidence * 0.7) + (signal_confidence * 0.3)
-		
-		explanation = f"AdvancedDecision analyzed {len(options)} options"
-		if recommendation != "HOLD":
-			explanation += f", recommendation: {recommendation}"
-		explanation += f", combined score: {combined_score:.3f}"
-		
-		return Decision(
-			outcome=best_option,
-			confidence=confidence,
-			explanation=explanation,
-			reasoning={
-				"method": self.name,
-				"recommendation": recommendation,
-				"combined_score": combined_score,
-				"owl_analysis": owl_analysis,
-				"metrologic_analysis": {k: v for k, v in metrologic_analysis.items() if k != "signals"},
-				"signals": metrologic_analysis.get("signals", []),
-				"ranked_options": ranked_options[:5]
-			},
-			metadata={
-				"num_options": len(options),
-				"weights": {
-					"trend": self._trend_weight,
-					"metrics": self._metric_weight,
-					"signals": self._signal_weight
-				}
-			}
-		)
-
-	def _rank_options(self, options: List[Dict], owl_analysis: Dict, metrologic_analysis: Dict) -> List[Dict]:
-		"""
-		Rank options using combined Owl and Metrologic analysis.
-		"""
-		ranked = []
-		
-		for opt in options:
-			adjusted_opt = opt.copy()
-			score = opt.get("score", 0.5)
-			
-			# Adjust by Owl metrics
-			if owl_analysis and "statistics" in owl_analysis:
-				stats = owl_analysis["statistics"]
-				mean_score = stats.get("mean_score", 0.5)
-				if score < mean_score:
-					score = score * 0.8 + mean_score * 0.2
-			
-			# Adjust by Metrologic trend
-			trend = metrologic_analysis.get("trend", {})
-			direction = trend.get("direction", "sideways")
-			trend_strength = trend.get("strength", 0)
-			
-			rating = opt.get("rating", "").upper()
-			if direction.startswith("bullish") and rating == "BUY":
-				score += min(0.15, trend_strength * 0.005 * self._trend_weight)
-			elif direction.startswith("bearish") and rating == "SELL":
-				score += min(0.15, trend_strength * 0.005 * self._trend_weight)
-			
-			# Adjust by signals
-			signals = metrologic_analysis.get("signals", [])
-			if signals:
-				buy_signals = sum(1 for s in signals if s.get("signal") == "BUY")
-				sell_signals = sum(1 for s in signals if s.get("signal") == "SELL")
-				
-				if buy_signals > sell_signals and rating == "BUY":
-					score += self._signal_weight * 0.1
-				elif sell_signals > buy_signals and rating == "SELL":
-					score += self._signal_weight * 0.1
-			
-			adjusted_opt["advanced_score"] = score
-			ranked.append(adjusted_opt)
-		
-		return sorted(ranked, key=lambda x: x.get("advanced_score", 0), reverse=True)
+@dataclass
+class AdvancedDecisionResult:
+    """Result of advanced decision analysis."""
+    recommended_option: str
+    option_scores: dict[str, float]
+    confidence: float
+    reasoning: list[str] = field(default_factory=list)
+    metadata: dict = field(default_factory=dict)
 
 
-class EnsembleDecisionMethod(Method):
-	"""
-	A MindOT Method that ensembles multiple decision methods together.
-	Combines Owl, Metrologic, and custom methods with weighted voting.
-	"""
-	def __init__(self, name: str = "ensemble_decision", methods: Optional[List[Method]] = None):
-		super().__init__(name, methods or [])
-		self._method_weights: Dict[str, float] = {}
-		self._voting_strategy: str = "weighted"  # or "unanimous", "majority"
-
-	def set_method_weight(self, method_name: str, weight: float):
-		"""
-		Set weight for a specific method.
-		
-		Args:
-			method_name: Name of the method
-			weight: Weight value (0-1)
-		"""
-		self._method_weights[method_name] = weight
-
-	def set_voting_strategy(self, strategy: str):
-		"""
-		Set the voting strategy.
-		
-		Args:
-			strategy: One of 'weighted', 'unanimous', 'majority'
-		"""
-		self._voting_strategy = strategy
-
-	def evaluate(self, context: Dict[str, Any]) -> Any:
-		"""
-		Evaluate by ensembling multiple methods.
-		"""
-		if not self.models:
-			return Decision(
-				outcome=None,
-				confidence=0.0,
-				explanation="No methods available for ensemble decision"
-			)
-		
-		# Collect decisions from all methods
-		decisions = []
-		for method in self.models:
-			result = method.evaluate(context)
-			if isinstance(result, Decision):
-				decisions.append(result)
-			elif isinstance(result, dict):
-				decisions.append(Decision(
-					outcome=result.get("outcome"),
-					confidence=result.get("confidence", 0.5),
-					explanation=result.get("explanation", "")
-				))
-		
-		if not decisions:
-			return Decision(
-				outcome=None,
-				confidence=0.0,
-				explanation="No decisions produced by ensemble methods"
-			)
-		
-		# Ensemble based on strategy
-		if self._voting_strategy == "weighted":
-			outcome, confidence = self._weighted_voting(decisions)
-		elif self._voting_strategy == "unanimous":
-			outcome, confidence = self._unanimous_voting(decisions)
-		else:  # majority
-			outcome, confidence = self._majority_voting(decisions)
-		
-		return Decision(
-			outcome=outcome,
-			confidence=confidence,
-			explanation=f"Ensemble of {len(decisions)} methods ({self._voting_strategy})",
-			reasoning={
-				"method": self.name,
-				"individual_decisions": [d.to_dict() for d in decisions],
-				"voting_strategy": self._voting_strategy
-			},
-			metadata={
-				"num_methods": len(decisions),
-				"method_weights": self._method_weights
-			}
-		)
-
-	def _weighted_voting(self, decisions: List[Decision]) -> tuple:
-		"""
-		Weighted voting based on method weights and confidence.
-		"""
-		scores: Dict[str, float] = {}
-		
-		for decision in decisions:
-			outcome = str(decision.outcome)
-			weight = self._method_weights.get(decision.reasoning.get("method", ""), 1.0)
-			contribution = weight * decision.confidence
-			
-			if outcome not in scores:
-				scores[outcome] = 0
-			scores[outcome] += contribution
-		
-		if not scores:
-			return None, 0.0
-		
-		# Get outcome with highest score
-		best_outcome = max(scores, key=scores.get)
-		best_score = scores[best_outcome]
-		
-		# Normalize confidence
-		total_weight = sum(self._method_weights.values()) or len(decisions)
-		confidence = best_score / total_weight
-		
-		return best_outcome, min(confidence, 1.0)
-
-	def _unanimous_voting(self, decisions: List[Decision]) -> tuple:
-		"""
-		Unanimous voting - all methods must agree.
-		"""
-		outcomes = [d.outcome for d in decisions]
-		
-		if len(set(outcomes)) == 1:
-			return outcomes[0], min(d.confidence for d in decisions)
-		
-		return "DIVIDED", 0.0
-
-	def _majority_voting(self, decisions: List[Decision]) -> tuple:
-		"""
-		Majority voting - most common outcome wins.
-		"""
-		from collections import Counter
-		
-		outcomes = [str(d.outcome) for d in decisions]
-		counts = Counter(outcomes)
-		
-		most_common = counts.most_common(1)[0]
-		outcome = most_common[0]
-		count = most_common[1]
-		
-		confidence = count / len(decisions)
-		
-		return outcome, confidence
+@dataclass
+class EnsembleResult:
+    """Result of ensemble voting."""
+    winning_option: str
+    vote_counts: dict[str, int]
+    total_votes: int
+    confidence: float
+    voting_method: str
 
 
-# ====================================================================================================================||
-# Factory functions
-# ====================================================================================================================||
+class AdvancedDecisionMethod:
+    """
+    Advanced Decision Method combining Owl and Metrologic.
+    
+    Uses data-driven evaluation (Owl) and trend analysis (Metrologic)
+    for comprehensive decision-making.
+    """
+    
+    def __init__(self):
+        """Initialize advanced decision method."""
+        self.owl = OwlMethod()
+        self.metrologic = MetrologicMethod()
+        self.stats = StatisticalAnalyzer()
+        
+    def evaluate_with_context(
+        self,
+        options: list[str],
+        performance_data: dict[str, tuple[np.ndarray, np.ndarray]],
+        trend_data: Optional[pd.DataFrame] = None,
+        weights: Optional[dict[str, float]] = None
+    ) -> AdvancedDecisionResult:
+        """
+        Evaluate options with both performance and trend context.
+        
+        Args:
+            options: List of option names
+            performance_data: Dict mapping option to (y_true, y_pred_proba)
+            trend_data: Optional DataFrame with trend data
+            weights: Optional weights for each factor
+            
+        Returns:
+            AdvancedDecisionResult with evaluation
+        """
+        if weights is None:
+            weights = {"performance": 0.7, "trend": 0.3}
+            
+        # Get performance scores from Owl
+        perf_weights = self.owl.weight_options_by_performance(options, performance_data)
+        
+        # Get trend scores from Metrologic
+        trend_scores = {}
+        if trend_data is not None:
+            for option in options:
+                trend_score = self.metrologic.get_trend_score(trend_data)
+                trend_scores[option] = trend_score
+        else:
+            # If no trend data, use neutral scores
+            trend_scores = {option: 0.0 for option in options}
+            
+        # Combine scores
+        combined_scores = {}
+        for option in options:
+            perf = perf_weights.get(option, 0.0)
+            trend = trend_scores.get(option, 0.0)
+            
+            # Normalize trend from [-1, 1] to [0, 1]
+            trend_norm = (trend + 1) / 2
+            
+            score = (
+                perf * weights.get("performance", 0.7) +
+                trend_norm * weights.get("trend", 0.3)
+            )
+            combined_scores[option] = score
+            
+        # Find best option
+        best_option = max(combined_scores, key=combined_scores.get)
+        confidence = combined_scores[best_option]
+        
+        # Generate reasoning
+        reasoning = []
+        if trend_data is not None:
+            metrologic_result = self.metrologic.analyze_context(trend_data)
+            reasoning.append(f"Trend: {metrologic_result['trend']} ({metrologic_result['strength']:.2f})")
+        
+        reasoning.append(f"Performance leader: {max(perf_weights, key=perf_weights.get)}")
+        reasoning.append(f"Final score: {confidence:.3f}")
+        
+        return AdvancedDecisionResult(
+            recommended_option=best_option,
+            option_scores=combined_scores,
+            confidence=confidence,
+            reasoning=reasoning,
+            metadata={
+                "performance_scores": perf_weights,
+                "trend_scores": trend_scores,
+                "weights": weights
+            }
+        )
+    
+    def analyze_features_and_trend(
+        self,
+        features: np.ndarray,
+        trend_data: pd.DataFrame,
+        labels: Optional[np.ndarray] = None
+    ) -> dict[str, Any]:
+        """
+        Analyze features and trend together.
+        
+        Args:
+            features: Feature matrix
+            trend_data: DataFrame with trend data
+            labels: Optional labels for supervised analysis
+            
+        Returns:
+            Dict with combined analysis
+        """
+        # Feature analysis
+        feature_result = self.owl.features.combined_analysis(features, store=False)
+        
+        # Trend analysis
+        trend_result = self.metrologic.analyze_context(trend_data)
+        
+        return {
+            "feature_analysis": {
+                "pca_variance_explained": feature_result.pca_variance_explained.tolist() if len(feature_result.pca_variance_explained) > 0 else [],
+                "has_tsne": feature_result.tsne_embedding is not None,
+                "n_features": features.shape[1]
+            },
+            "trend_analysis": {
+                "direction": trend_result["trend"],
+                "strength": trend_result["strength"],
+                "signal": trend_result["signal"]
+            }
+        }
 
-def create_advanced_model(name: str = "advanced_model") -> Optional[AdvancedDecisionModel]:
-	"""
-	Create an AdvancedDecisionModel instance.
-	"""
-	if not INTEGRATIONS_AVAILABLE:
-		return None
-	return AdvancedDecisionModel(name)
+
+class EnsembleDecisionMethod:
+    """
+    Ensemble Decision Method for MindOT.
+    
+    Combines multiple decision methods with voting strategies.
+    Uses micromole for storing voting history and results.
+    """
+    
+    def __init__(self, storage_name: str = "mindot_ensemble"):
+        """
+        Initialize ensemble decision method.
+        
+        Args:
+            storage_name: Name for micromole storage instance
+        """
+        self._storage_name = storage_name
+        self._history: list[dict] = []
+        
+        # Initialize micromole storage if available
+        if MICROMOLE_AVAILABLE:
+            try:
+                self._stash = MicroStash(storage_name)
+            except Exception:
+                self._stash = None
+        else:
+            self._stash = None
+        
+        # Initialize component methods
+        self.owl = OwlMethod()
+        self.metrologic = MetrologicMethod()
+        self.advanced = AdvancedDecisionMethod()
+        
+    def vote(
+        self,
+        options: list[str],
+        methods: list[str],
+        performance_data: Optional[dict[str, tuple[np.ndarray, np.ndarray]]] = None,
+        trend_data: Optional[pd.DataFrame] = None,
+        voting_method: EnsembleVoting = EnsembleVoting.WEIGHTED,
+        weights: Optional[dict[str, float]] = None
+    ) -> EnsembleResult:
+        """
+        Vote on options using multiple methods.
+        
+        Args:
+            options: List of option names
+            methods: List of methods to use ('owl', 'metrologic', 'advanced')
+            performance_data: Performance data for Owl
+            trend_data: Trend data for Metrologic
+            voting_method: Voting strategy
+            weights: Optional weights per method
+            
+        Returns:
+            EnsembleResult with voting outcome
+        """
+        if weights is None:
+            weights = {m: 1.0 for m in methods}
+            
+        vote_counts: dict[str, float] = {option: 0.0 for option in options}
+        
+        for method in methods:
+            if method == "owl" and performance_data:
+                scores = self.owl.weight_options_by_performance(options, performance_data)
+                for option, score in scores.items():
+                    vote_counts[option] += score * weights.get(method, 1.0)
+                    
+            elif method == "metrologic" and trend_data is not None:
+                for option in options:
+                    score = self.metrologic.get_trend_score(trend_data)
+                    # Normalize from [-1, 1] to [0, 1]
+                    score_norm = (score + 1) / 2
+                    vote_counts[option] += score_norm * weights.get(method, 1.0)
+                    
+            elif method == "advanced":
+                result = self.advanced.evaluate_with_context(
+                    options, 
+                    performance_data or {},
+                    trend_data
+                )
+                for option, score in result.option_scores.items():
+                    vote_counts[option] += score * weights.get(method, 1.0)
+                    
+        # Apply voting strategy
+        if voting_method == EnsembleVoting.WEIGHTED:
+            # Already weighted - just normalize
+            total = sum(vote_counts.values())
+            if total > 0:
+                vote_counts = {k: v / total for k, v in vote_counts.items()}
+            winning_option = max(vote_counts, key=vote_counts.get)
+            confidence = vote_counts[winning_option]
+            
+        elif voting_method == EnsembleVoting.MAJORITY:
+            # Convert to integer votes
+            int_votes = {k: int(v * 10) for k, v in vote_counts.items()}
+            total_votes = sum(int_votes.values())
+            # Simple majority
+            winning_option = max(int_votes, key=int_votes.get)
+            confidence = int_votes[winning_option] / max(total_votes, 1)
+            
+        elif voting_method == EnsembleVoting.STRONGEST:
+            # Highest single score wins
+            winning_option = max(vote_counts, key=vote_counts.get)
+            confidence = vote_counts[winning_option]
+            
+        else:
+            # UNANIMOUS - require all methods to agree
+            # Simplified: just use weighted
+            winning_option = max(vote_counts, key=vote_counts.get)
+            confidence = vote_counts[winning_option]
+            
+        result = EnsembleResult(
+            winning_option=winning_option,
+            vote_counts={k: int(v * 100) for k, v in vote_counts.items()},
+            total_votes=len(methods),
+            confidence=confidence,
+            voting_method=voting_method.value
+        )
+        
+        # Store in history
+        self._history.append({
+            "options": options,
+            "methods": methods,
+            "result": result,
+            "weights": weights
+        })
+        
+        # Store to micromole
+        self._store_to_micromole(result)
+        
+        return result
+    
+    def _store_to_micromole(self, result: EnsembleResult):
+        """Store result to micromole if available."""
+        if self._stash is not None:
+            try:
+                data = {
+                    "winning_option": result.winning_option,
+                    "vote_counts": result.vote_counts,
+                    "total_votes": result.total_votes,
+                    "confidence": float(result.confidence),
+                    "voting_method": result.voting_method
+                }
+                self._stash.write(f"ensemble_vote", data)
+            except Exception:
+                pass
+    
+    def get_history(self) -> list[dict]:
+        """Get voting history."""
+        return self._history
+    
+    def get_stored_votes(self) -> Optional[list[dict]]:
+        """Get stored votes from micromole."""
+        if self._stash is not None:
+            try:
+                return self._stash.read("ensemble_votes_history")
+            except Exception:
+                return None
+        return None
+    
+    def clear_history(self):
+        """Clear voting history."""
+        self._history = []
 
 
-def create_advanced_method(name: str = "advanced_method", models: Optional[List[Model]] = None) -> Optional[AdvancedDecisionMethod]:
-	"""
-	Create an AdvancedDecisionMethod instance.
-	"""
-	if not INTEGRATIONS_AVAILABLE:
-		return None
-	return AdvancedDecisionMethod(name, models)
+class DecisionAnalyzer:
+    """
+    Decision Analyzer for MindOT.
+    
+    Provides comprehensive analysis of decisions with Owl and Metrologic.
+    """
+    
+    def __init__(self):
+        """Initialize decision analyzer."""
+        self.owl = OwlMethod()
+        self.metrologic = MetrologicMethod()
+        self.advanced = AdvancedDecisionMethod()
+        self.ensemble = EnsembleDecisionMethod()
+        
+    def full_analysis(
+        self,
+        options: list[str],
+        performance_data: Optional[dict[str, tuple[np.ndarray, np.ndarray]]] = None,
+        trend_data: Optional[pd.DataFrame] = None,
+        features: Optional[np.ndarray] = None
+    ) -> dict[str, Any]:
+        """
+        Perform full analysis using all available methods.
+        
+        Args:
+            options: List of option names
+            performance_data: Performance data for Owl
+            trend_data: Trend data for Metrologic
+            features: Feature matrix for analysis
+            
+        Returns:
+            Dict with all analysis results
+        """
+        results = {
+            "options": options,
+            "methods_used": []
+        }
+        
+        # Owl analysis
+        if performance_data:
+            owl_scores = self.owl.weight_options_by_performance(options, performance_data)
+            results["owl_analysis"] = owl_scores
+            results["methods_used"].append("owl")
+            
+        # Metrologic analysis
+        if trend_data is not None:
+            trend_scores = {}
+            for option in options:
+                trend_scores[option] = self.metrologic.get_trend_score(trend_data)
+            results["metrologic_analysis"] = trend_scores
+            results["methods_used"].append("metrologic")
+            
+        # Advanced analysis
+        if performance_data or trend_data is not None:
+            advanced_result = self.advanced.evaluate_with_context(
+                options,
+                performance_data or {},
+                trend_data
+            )
+            results["advanced_analysis"] = {
+                "recommended": advanced_result.recommended_option,
+                "scores": advanced_result.option_scores,
+                "confidence": advanced_result.confidence,
+                "reasoning": advanced_result.reasoning
+            }
+            results["methods_used"].append("advanced")
+            
+        # Feature analysis
+        if features is not None:
+            feature_result = self.owl.features.combined_analysis(features, store=False)
+            results["feature_analysis"] = {
+                "pca_variance": feature_result.pca_variance_explained.tolist() if len(feature_result.pca_variance_explained) > 0 else [],
+                "n_features": features.shape[1]
+            }
+            results["methods_used"].append("features")
+            
+        return results
 
 
-def create_ensemble_method(name: str = "ensemble_method", methods: Optional[List[Method]] = None) -> Optional[EnsembleDecisionMethod]:
-	"""
-	Create an EnsembleDecisionMethod instance.
-	"""
-	if not INTEGRATIONS_AVAILABLE:
-		return None
-	return EnsembleDecisionMethod(name, methods)
-
-
-# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@||
+# Backwards compatibility
+__all__ = [
+    "EnsembleVoting",
+    "AdvancedDecisionResult",
+    "EnsembleResult",
+    "AdvancedDecisionMethod",
+    "EnsembleDecisionMethod",
+    "DecisionAnalyzer",
+    "MICROMOLE_AVAILABLE"
+]

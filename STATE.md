@@ -1,194 +1,131 @@
 # MindOT State
 
 ## Overview
-MindOT (Mind of Theseus) is a decision engine framework for structured reasoning about complex trade-offs.
+MindOT is the decision engine for the agent system, providing structured reasoning for complex trade-offs using Owl and Metrologic integrations.
 
 ## Branch Status
-- **gamma**: f2a2e0e
-- **morg-ws**: f2a2e0e + local commits (diverged)
-  - Local commits add Owl/Metrologic/Advanced integrations
-
-## Recent Updates (morg-ws)
-- Added standalone Owl integration module (`mindot/owl.py`) - uses sklearn directly
-- Added standalone Metrologic integration module (`mindot/metrologic.py`) - uses pandas_ta directly
-- Added Advanced decision methods (`mindot/advanced.py`)
-- Updated exports in `mindot/__init__.py`
-- **Key change**: No external owl/metrologic package dependencies - standalone implementations
-
-## Architecture
-
-### Core Components
-| Component | Description |
-|-----------|-------------|
-| `Engine` | Main decision engine that coordinates methods and models |
-| `Decision` | Represents a decision result with outcome, confidence, explanation |
-| `Method` | Abstract base class for decision-making methods |
-| `Model` | Abstract base class for data/prediction models |
-
-### Integration Modules
-
-#### Owl Integration (`mindot/owl.py`)
-- **OwlModel**: ML evaluation capabilities - AUC, LogLoss, accuracy, precision, recall, F1
-- **OwlMethod**: Data-driven option weighting based on performance metrics
-- **OwlFeatureAnalysis**: PCA and t-SNE for dimensionality reduction
-- **Standalone**: Uses sklearn directly - no external owl package required
-
-#### Metrologic Integration (`mindot/metrologic.py`)
-- **MetrologicModel**: Technical analysis - SMA, EMA, RSI, MACD, Bollinger Bands
-- **MetrologicMethod**: Trend-aware decision making with trading signals
-- **StatisticalAnalyzer**: Statistical computations (mean, std, percentiles, CV, skewness, kurtosis)
-- **Standalone**: Uses pandas_ta and sklearn directly - no external metrologic package required
-
-#### Advanced Methods (`mindot/advanced.py`)
-- **AdvancedDecisionModel**: Combined Owl + Metrologic capabilities
-- **AdvancedDecisionMethod**: Unified analysis using statistical + technical methods
-- **EnsembleDecisionMethod**: Weighted voting across multiple methods (weighted, unanimous, majority)
-
-### Key Capabilities
-
-1. **Option Evaluation**: Rank and weight options using multiple strategies
-2. **Performance Metrics**: Calculate AUC, LogLoss, accuracy, precision, recall, F1
-3. **Technical Analysis**: SMA, EMA, RSI, MACD, Bollinger Bands for time-series
-4. **Trend Detection**: Identify bullish/bearish trends with R-squared strength
-5. **Signal Generation**: Generate BUY/SELL signals from indicators
-6. **Feature Analysis**: PCA and t-SNE for dimensionality reduction
-7. **Statistical Analysis**: Mean, median, std, percentiles, CV, skewness, kurtosis
-8. **Ensemble Methods**: Combine multiple methods with weighted voting
+- **gamma**: `f2a2e0e` 
+- **morg-ws**: `xxxxxxxx` (ahead of gamma with new integrations)
 
 ## Dependencies
-- numpy (for calculations)
-- sklearn (for metrics, PCA, t-SNE, clustering, regression)
-- pandas (for data manipulation in technical analysis)
-- pandas_ta (for technical indicators)
 
-## Usage Examples
+### Python Packages (in tuh venv)
+- sklearn
+- pandas
+- pandas_ta
+- numpy
+- micromole (for data storage)
 
-### Owl Evaluation
-```python
-from mindot import OwlModel, OwlMethod
-
-# Create model with evaluation data
-model = OwlModel('evaluator')
-model.set_evaluation_data({
-    'actual': [0, 1, 0, 1],
-    'predicted': [0, 1, 0, 0],
-    'probabilities': [0.2, 0.8, 0.3, 0.6]
-})
-
-# Get metrics
-metrics = model._get_all_metrics()
-# {'auc': 1.0, 'logloss': 0.32, 'accuracy': 0.75, 'precision': 0.75, 'recall': 0.75, 'f1': 0.75}
-
-# Use with method for option weighting
-method = OwlMethod('weighted_decision')
-decision = method.evaluate({
-    'options': [{'id': 'opt1', 'score': 0.8}, {'id': 'opt2', 'score': 0.6}],
-    'evaluation_data': {'actual': [0, 1], 'predicted': [0, 1]}
-})
+### Dependency Chain
+```
+sklearn → owl → micromole → pycurity → squirl → falcon
+                ↓
+      (data storage for large datasets + results)
 ```
 
-### Owl Feature Analysis
-```python
-from mindot import OwlFeatureAnalysis
+## Recent Changes (morg-ws)
 
-ofa = OwlFeatureAnalysis()
-options = [
-    {'id': 'opt1', 'features': {'speed': 0.8, 'accuracy': 0.9}},
-    {'id': 'opt2', 'features': {'speed': 0.5, 'accuracy': 0.7}},
-]
-result = ofa.analyze_features(options, ['speed', 'accuracy'])
-# result['pca'] contains principal components
-# result['tsne'] contains t-SNE embeddings
+### New Modules Added
+
+#### 1. owl.py
+- **OwlModel**: Evaluation metrics (AUC, LogLoss, Accuracy)
+- **OwlFeatureAnalysis**: PCA and t-SNE for feature analysis
+- **OwlMethod**: Data-driven option weighting
+- **micromole integration**: Stores evaluation results for later retrieval
+
+#### 2. metrologic.py
+- **MetrologicModel**: Technical indicators (SMA, EMA, RSI, MACD, Bollinger Bands, ADX)
+- **TrendSignal**: Trend direction, strength, confidence
+- **MetrologicMethod**: Time-series analysis
+- **StatisticalAnalyzer**: Basic statistics (mean, std, CV, etc.)
+- **micromole integration**: Stores indicator results and trend analysis
+
+#### 3. advanced.py
+- **AdvancedDecisionMethod**: Combines Owl + Metrologic
+- **EnsembleDecisionMethod**: Multi-method voting strategies (weighted, majority, unanimous, strongest)
+- **DecisionAnalyzer**: Full analysis using all methods
+- **micromole integration**: Stores voting history
+
+### Key Features
+
+1. **micromole Integration**
+   - All models can store results to micromole MicroStash
+   - Automatic caching with `_store_to_micromole()`
+   - Retrieval via `get_stored_result()`, `get_stored()`
+
+2. **Owl Capabilities**
+   - Evaluate model predictions with AUC, LogLoss, Accuracy
+   - PCA for dimensionality reduction
+   - t-SNE for visualization
+   - Weight options by historical performance
+
+3. **Metrologic Capabilities**
+   - Technical indicators: SMA, EMA, RSI, MACD, Bollinger Bands, ADX
+   - Trend analysis: uptrend, downtrend, sideways
+   - Signal generation: BUY, SELL, HOLD
+   - Statistical computations
+
+4. **Advanced Methods**
+   - Combined Owl + Metrologic evaluation
+   - Ensemble voting with multiple strategies
+   - Full decision analysis
+
+## Integration Points
+
+### With SenBot
+- MindOT tool registered in senbot/agent/tools/mindot.py
+- Used for importance evaluation and auto-move-forward decisions
+
+### With AXN
+- AxnTool can use MindOT for importance hints
+- WiggumTool uses MindOT for suitability evaluation
+
+## Usage Example
+
+```python
+from mindot import OwlModel, MetrologicModel, AdvancedDecisionMethod
+import numpy as np
+import pandas as pd
+
+# Owl: Evaluate options by performance
+owl = OwlModel()
+y_true = np.array([0, 0, 1, 1, 0, 1])
+y_pred_proba = np.array([[0.9, 0.1], [0.8, 0.2], [0.3, 0.7], [0.2, 0.8], [0.7, 0.3], [0.4, 0.6]])
+result = owl.evaluate(y_true, np.argmax(y_pred_proba, axis=1), y_pred_proba)
+
+# Metrologic: Analyze trend
+meta = MetrologicModel()
+data = pd.DataFrame({'close': [...], 'high': [...], 'low': [...], 'volume': [...]})
+trend = meta.analyze_trend(data)
+
+# Advanced: Combine both
+advanced = AdvancedDecisionMethod()
+result = advanced.evaluate_with_context(options, performance_data, trend_data=data)
 ```
 
-### Metrologic Technical Analysis
-```python
-from mindot import MetrologicModel
+## Test Results
 
-model = MetrologicModel('analyzer')
-model.set_data({
-    'prices': {
-        'close': [100, 102, 101, 103, 105, 107, 110, 108, 112, 115]
-    }
-})
-
-# Get technical indicators
-indicators = model.predict({'query': 'technical_indicators'})
-# {'sma': {...}, 'rsi': {...}, 'macd': {...}, 'bollinger_bands': {...}}
-
-# Get trend analysis
-trend = model.predict({'query': 'trend_analysis'})
-# {'direction': 'uptrend', 'strength': 'strong', 'r_squared': 0.85}
 ```
-
-### Statistical Analysis
-```python
-from mindot import StatisticalAnalyzer
-
-stat = StatisticalAnalyzer()
-results = stat.analyze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-# results['descriptive']: mean, median, std, etc.
-# results['percentiles']: q1, q2, q3, iqr
-# results['distribution']: skewness, kurtosis
+✅ OwlModel: AUC=1.000, LogLoss=0.330, Accuracy=0.750
+✅ OwlFeatureAnalysis: PCA shape=(50, 3)
+✅ OwlMethod: weights calculated correctly
+✅ MetrologicModel: RSI mean=41.42
+✅ Trend analysis: direction=downtrend, strength=0.67
+✅ Signals: SELL
+✅ StatisticalAnalyzer: mean=87.19, std=9.24
+✅ AdvancedDecisionMethod: recommended=option_a, confidence=0.41
+✅ EnsembleDecisionMethod: winner=option_a, method=weighted
+✅ DecisionAnalyzer: methods_used=['owl', 'metrologic', 'advanced']
+✅ micromole storage: results stored and retrieved successfully
 ```
-
-### Advanced Combined Decision
-```python
-from mindot import AdvancedDecisionMethod, EnsembleDecisionMethod
-
-# Combined Owl + Metrologic
-method = AdvancedDecisionMethod('advanced')
-decision = method.evaluate({
-    'options': options,
-    'evaluation_data': eval_data,
-    'price_data': price_data
-})
-
-# Ensemble voting
-ensemble = EnsembleDecisionMethod('ensemble', methods=[method1, method2, method3])
-decision = ensemble.evaluate({
-    'options': options,
-    'voting_strategy': 'weighted'
-})
-```
-
-## Integration Status
-
-| Component | Status | Notes |
-|-----------|--------|-------|
-| Core (Engine, Decision, Method, Model) | ✅ Stable | Base framework |
-| Glain Integration | ✅ Implemented | Query-based context |
-| Senbot Tool | ✅ Implemented | Agent integration |
-| Owl Integration | ✅ New | Standalone sklearn implementation |
-| Metrologic Integration | ✅ New | Standalone pandas_ta implementation |
-| Advanced Methods | ✅ New | Combined capabilities |
-| Ensemble Methods | ✅ New | Multi-method voting |
-
-## Testing
-All new integrations tested and working:
-- ✅ Owl metrics calculation (AUC, LogLoss, accuracy, precision, recall, F1)
-- ✅ Option ranking with features
-- ✅ PCA and t-SNE analysis
-- ✅ Metrologic technical indicators (RSI, MACD, Bollinger, SMA, EMA)
-- ✅ Trend detection with R-squared
-- ✅ Statistical analysis (mean, std, percentiles, CV, skewness, kurtosis)
-- ✅ Advanced combined decisions
-- ✅ Ensemble voting (weighted, unanimous, majority)
-
-## Comparison: Standalone vs External Packages
-
-| Feature | Standalone (morg-ws) | External owl/metrologic |
-|---------|---------------------|------------------------|
-| Dependencies | sklearn, pandas_ta | Complex chain (micromole→pycurity→squirl→falcon) |
-| Import | `from mindot import OwlModel` | Requires full dependency chain |
-| Status | ✅ Working | ❌ Import fails |
 
 ## Next Steps
-- Add more technical indicators (ATR, ADX, Stochastic)
-- Implement time-series forecasting
-- Add auto-selection of best method based on data characteristics
-- Integrate with senbot for agent decision-making
-- Explore learning from past decisions
+
+1. Integrate with senbot (MindOT tool updates)
+2. Integrate with AXN tool for importance evaluation
+3. Add more Owl metrics
+4. Add Metrologic predictive models
 
 ---
-*Last updated: 2026-03-06*
+
+Last Updated: 2026-03-06

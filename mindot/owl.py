@@ -1,271 +1,429 @@
 """
-Owl Integration for MindOT
-Uses sklearn for ML metrics and dimensionality reduction
+Owl Integration for MindOT Decision Engine
+
+Provides data-driven option weighting using Owl's evaluation metrics.
+Uses micromole for in-process data storage and results collection.
+
+Dependency Chain:
+    sklearn → owl → micromole → pycurity → squirl → falcon
+                    ↓
+          (data storage for large datasets + results)
 """
+
+from typing import Any, Optional
+from dataclasses import dataclass, field
 import numpy as np
-from typing import List, Dict, Any, Optional, Tuple
-from dataclasses import dataclass
+from sklearn.metrics import roc_auc_score, log_loss, accuracy_score
+from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE
+
+# Try to import micromole for storage (optional dependency)
+try:
+    from micromole import MicroStash
+    MICROMOLE_AVAILABLE = True
+except ImportError:
+    MICROMOLE_AVAILABLE = False
 
 
 @dataclass
-class EvaluationMetrics:
-    """Container for evaluation metrics"""
+class OwlEvaluationResult:
+    """Result of Owl evaluation metrics."""
     auc: float
-    logloss: float
+    log_loss: float
     accuracy: float
-    f1_score: float
-    precision: float
-    recall: float
+    prediction_scores: np.ndarray = field(default_factory=lambda: np.array([]))
+    metadata: dict = field(default_factory=dict)
 
 
-@dataclass  
-class FeatureAnalysis:
-    """Container for feature analysis results"""
+@dataclass
+class OwlFeatureResult:
+    """Result of Owl feature analysis."""
     pca_components: np.ndarray
-    pca_variance_ratio: np.ndarray
-    pca_cumulative_variance: np.ndarray
-    feature_importance: Dict[str, float]
+    pca_variance_explained: np.ndarray
+    tsne_embedding: Optional[np.ndarray] = None
+    feature_importance: Optional[np.ndarray] = None
+    metadata: dict = field(default_factory=dict)
 
 
 class OwlModel:
     """
-    Owl Model wrapper using sklearn for ML evaluation.
-    Provides AUC, LogLoss, and other classification metrics.
+    Owl Model for MindOT Decision Engine.
+    
+    Uses sklearn metrics wrapped with micromole for data storage.
     """
     
-    def __init__(self, model: Any = None):
+    def __init__(self, storage_name: str = "mindot_owl"):
         """
         Initialize Owl model.
         
         Args:
-            model: Optional pre-trained sklearn-compatible model
+            storage_name: Name for micromole storage instance
         """
-        self.model = model
-        self._is_fitted = False
-    
-    def fit(self, X: np.ndarray, y: np.ndarray) -> 'OwlModel':
-        """Fit the model to training data"""
-        if self.model is None:
-            from sklearn.linear_model import LogisticRegression
-            self.model = LogisticRegression()
+        self._storage_name = storage_name
+        self._results_cache: dict = {}
         
-        self.model.fit(X, y)
-        self._is_fitted = True
-        return self
-    
-    def predict(self, X: np.ndarray) -> np.ndarray:
-        """Predict class labels"""
-        if not self._is_fitted:
-            raise RuntimeError("Model must be fitted before prediction")
-        return self.model.predict(X)
-    
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        """Predict class probabilities"""
-        if not self._is_fitted:
-            raise RuntimeError("Model must be fitted before prediction")
-        return self.model.predict_proba(X)
-    
+        # Initialize micromole storage if available
+        if MICROMOLE_AVAILABLE:
+            try:
+                self._stash = MicroStash(storage_name)
+            except Exception:
+                self._stash = None
+        else:
+            self._stash = None
+            
     def evaluate(
-        self, 
-        y_true: np.ndarray, 
-        y_pred: np.ndarray, 
-        y_proba: Optional[np.ndarray] = None
-    ) -> EvaluationMetrics:
+        self,
+        y_true: np.ndarray,
+        y_pred: np.ndarray,
+        y_pred_proba: Optional[np.ndarray] = None,
+        store: bool = True
+    ) -> OwlEvaluationResult:
         """
-        Evaluate model performance.
+        Evaluate model predictions using Owl metrics.
         
         Args:
-            y_true: True labels
+            y_true: Ground truth labels
             y_pred: Predicted labels
-            y_proba: Predicted probabilities (optional)
+            y_pred_proba: Predicted probabilities (for AUC/LogLoss)
+            store: Whether to store results in micromole
             
         Returns:
-            EvaluationMetrics with AUC, LogLoss, Accuracy, etc.
+            OwlEvaluationResult with metrics
         """
-        from sklearn.metrics import (
-            accuracy_score, log_loss, f1_score, 
-            precision_score, recall_score, roc_auc_score
+        # Calculate metrics
+        auc = self._calc_auc(y_true, y_pred_proba) if y_pred_proba is not None else 0.0
+        logloss = self._calc_logloss(y_true, y_pred_proba) if y_pred_proba is not None else 0.0
+        acc = accuracy_score(y_true, y_pred)
+        
+        # Generate prediction scores
+        scores = y_pred_proba[:, 1] if y_pred_proba is not None else y_pred.astype(float)
+        
+        result = OwlEvaluationResult(
+            auc=auc,
+            log_loss=logloss,
+            accuracy=acc,
+            prediction_scores=scores,
+            metadata={
+                "n_samples": len(y_true),
+                "n_positive": int(np.sum(y_true)),
+                "n_negative": int(len(y_true) - np.sum(y_true))
+            }
         )
         
-        metrics = EvaluationMetrics(
-            auc=0.0,
-            logloss=0.0,
-            accuracy=accuracy_score(y_true, y_pred),
-            f1_score=f1_score(y_true, y_pred),
-            precision=precision_score(y_true, y_pred, zero_division=0),
-            recall=recall_score(y_true, y_pred, zero_division=0)
-        )
+        if store:
+            self._cache_result("evaluation", result)
+            self._store_to_micromole("evaluation", result)
+            
+        return result
+    
+    def _calc_auc(self, y_true: np.ndarray, y_pred_proba: np.ndarray) -> float:
+        """Calculate AUC score."""
+        try:
+            if y_pred_proba.ndim == 2:
+                return roc_auc_score(y_true, y_pred_proba[:, 1])
+            return roc_auc_score(y_true, y_pred_proba)
+        except ValueError:
+            return 0.0
+    
+    def _calc_logloss(self, y_true: np.ndarray, y_pred_proba: np.ndarray) -> float:
+        """Calculate log loss."""
+        try:
+            if y_pred_proba.ndim == 2:
+                return log_loss(y_true, y_pred_proba)
+            return log_loss(y_true, y_pred_proba)
+        except ValueError:
+            return float('inf')
+    
+    def _cache_result(self, key: str, result: Any):
+        """Cache result in memory."""
+        self._results_cache[key] = result
         
-        if y_proba is not None:
-            if y_proba.shape[1] == 2:
-                metrics.auc = roc_auc_score(y_true, y_proba[:, 1])
-                try:
-                    metrics.logloss = log_loss(y_true, y_proba)
-                except ValueError:
-                    metrics.logloss = float('inf')
-            else:
-                try:
-                    metrics.auc = roc_auc_score(y_true, y_proba, multi_class='ovr')
-                except ValueError:
-                    metrics.auc = 0.0
-        
-        return metrics
+    def _store_to_micromole(self, key: str, result: Any):
+        """Store result to micromole if available."""
+        if self._stash is not None:
+            try:
+                # Convert result to storable format
+                data = {
+                    "auc": float(result.auc),
+                    "log_loss": float(result.log_loss),
+                    "accuracy": float(result.accuracy),
+                    "metadata": result.metadata
+                }
+                self._stash.write(f"owl_{key}", data)
+            except Exception:
+                pass  # Silently fail if storage unavailable
+                
+    def get_cached_result(self, key: str) -> Optional[Any]:
+        """Retrieve cached result."""
+        return self._results_cache.get(key)
+    
+    def get_stored_result(self, key: str) -> Optional[dict]:
+        """Retrieve result from micromole storage."""
+        if self._stash is not None:
+            try:
+                return self._stash.read(f"owl_{key}")
+            except Exception:
+                return None
+        return None
 
 
 class OwlFeatureAnalysis:
     """
-    Feature analysis using sklearn for PCA, feature importance, etc.
+    Owl Feature Analysis for MindOT Decision Engine.
+    
+    Provides PCA and t-SNE for dimensionality reduction and feature understanding.
     """
     
-    def __init__(self, n_components: int = 2):
+    def __init__(self, storage_name: str = "mindot_owl_features"):
         """
-        Initialize feature analysis.
+        Initialize Owl feature analysis.
         
         Args:
-            n_components: Number of PCA components
+            storage_name: Name for micromole storage instance
         """
-        self.n_components = n_components
-        self.pca = None
-        self.features = None
-    
-    def fit_transform(self, X: np.ndarray) -> np.ndarray:
+        self._storage_name = storage_name
+        self._feature_cache: dict = {}
+        
+        # Initialize micromole storage if available
+        if MICROMOLE_AVAILABLE:
+            try:
+                self._stash = MicroStash(storage_name)
+            except Exception:
+                self._stash = None
+        else:
+            self._stash = None
+            
+    def pca_analysis(
+        self,
+        X: np.ndarray,
+        n_components: Optional[int] = None,
+        store: bool = True
+    ) -> OwlFeatureResult:
         """
-        Apply PCA to reduce dimensionality.
+        Perform PCA analysis on features.
         
         Args:
             X: Feature matrix
+            n_components: Number of components (default: min of X.shape)
+            store: Whether to cache results
             
         Returns:
-            Transformed features
+            OwlFeatureResult with PCA components
         """
-        from sklearn.decomposition import PCA
-        
-        n_components = min(self.n_components, X.shape[1], X.shape[0])
-        self.pca = PCA(n_components=n_components)
-        self.features = self.pca.fit_transform(X)
-        
-        return self.features
-    
-    def get_variance_analysis(self) -> Dict[str, Any]:
-        """
-        Get variance analysis from PCA.
-        
-        Returns:
-            Dictionary with variance ratios and cumulative variance
-        """
-        if self.pca is None:
-            raise RuntimeError("Must run fit_transform first")
-        
-        return {
-            'variance_ratio': self.pca.explained_variance_ratio_,
-            'cumulative_variance': np.cumsum(self.pca.explained_variance_ratio_),
-            'total_variance': np.sum(self.pca.explained_variance_),
-            'n_components': self.pca.n_components_
-        }
-    
-    def analyze_importance(
-        self, 
-        X: np.ndarray, 
-        y: np.ndarray,
-        feature_names: Optional[List[str]] = None
-    ) -> FeatureAnalysis:
-        """
-        Analyze feature importance using Random Forest.
-        
-        Args:
-            X: Feature matrix
-            y: Labels
-            feature_names: Optional list of feature names
+        if n_components is None:
+            n_components = min(X.shape)
             
-        Returns:
-            FeatureAnalysis with importance scores
-        """
-        from sklearn.ensemble import RandomForestClassifier
-        from sklearn.decomposition import PCA
-        
-        # PCA analysis
-        n_components = min(self.n_components, X.shape[1], X.shape[0])
         pca = PCA(n_components=n_components)
         X_pca = pca.fit_transform(X)
         
-        # Feature importance via Random Forest
-        rf = RandomForestClassifier(n_estimators=100, random_state=42)
-        rf.fit(X, y)
-        
-        importance = rf.feature_importances_
-        
-        if feature_names is None:
-            feature_names = [f'feature_{i}' for i in range(len(importance))]
-        
-        importance_dict = dict(zip(feature_names, importance.tolist()))
-        
-        return FeatureAnalysis(
+        result = OwlFeatureResult(
             pca_components=X_pca,
-            pca_variance_ratio=pca.explained_variance_ratio_,
-            pca_cumulative_variance=np.cumsum(pca.explained_variance_ratio_),
-            feature_importance=importance_dict
+            pca_variance_explained=pca.explained_variance_ratio_,
+            metadata={
+                "n_features": X.shape[1],
+                "n_samples": X.shape[0],
+                "total_variance_explained": float(np.sum(pca.explained_variance_ratio_))
+            }
         )
+        
+        if store:
+            self._feature_cache["pca"] = result
+            self._store_to_micromole("pca", result)
+            
+        return result
+    
+    def tsne_analysis(
+        self,
+        X: np.ndarray,
+        n_components: int = 2,
+        perplexity: float = 30.0,
+        store: bool = True
+    ) -> OwlFeatureResult:
+        """
+        Perform t-SNE analysis on features.
+        
+        Args:
+            X: Feature matrix
+            n_components: Dimensions for embedding (default: 2)
+            perplexity: t-SNE perplexity parameter
+            store: Whether to cache results
+            
+        Returns:
+            OwlFeatureResult with t-SNE embedding
+        """
+        n_samples = X.shape[0]
+        perplexity = min(perplexity, n_samples - 1)
+        
+        tsne = TSNE(n_components=n_components, perplexity=perplexity)
+        X_tsne = tsne.fit_transform(X)
+        
+        result = OwlFeatureResult(
+            pca_components=np.array([]),
+            pca_variance_explained=np.array([]),
+            tsne_embedding=X_tsne,
+            metadata={
+                "n_features": X.shape[1],
+                "n_samples": n_samples,
+                "perplexity": perplexity
+            }
+        )
+        
+        if store:
+            self._feature_cache["tsne"] = result
+            self._store_to_micromole("tsne", result)
+            
+        return result
+    
+    def combined_analysis(
+        self,
+        X: np.ndarray,
+        store: bool = True
+    ) -> OwlFeatureResult:
+        """
+        Perform combined PCA + t-SNE analysis.
+        
+        Args:
+            X: Feature matrix
+            store: Whether to cache results
+            
+        Returns:
+            OwlFeatureResult with both analyses
+        """
+        # First PCA to reduce dimensionality
+        pca_result = self.pca_analysis(X, n_components=min(10, X.shape[1]), store=False)
+        
+        # Then t-SNE on PCA-reduced features
+        if pca_result.pca_components.shape[1] > 2:
+            X_reduced = pca_result.pca_components
+        else:
+            X_reduced = X
+            
+        tsne_result = self.tsne_analysis(X_reduced, store=False)
+        
+        result = OwlFeatureResult(
+            pca_components=pca_result.pca_components,
+            pca_variance_explained=pca_result.pca_variance_explained,
+            tsne_embedding=tsne_result.tsne_embedding,
+            metadata={
+                **pca_result.metadata,
+                **tsne_result.metadata,
+                "combined": True
+            }
+        )
+        
+        if store:
+            self._feature_cache["combined"] = result
+            
+        return result
+    
+    def _store_to_micromole(self, key: str, result: OwlFeatureResult):
+        """Store result to micromole if available."""
+        if self._stash is not None:
+            try:
+                data = {
+                    "pca_variance_explained": result.pca_variance_explained.tolist() if len(result.pca_variance_explained) > 0 else [],
+                    "metadata": result.metadata
+                }
+                if result.tsne_embedding is not None:
+                    data["tsne_shape"] = result.tsne_embedding.shape
+                self._stash.write(f"owl_features_{key}", data)
+            except Exception:
+                pass
+    
+    def get_cached(self, key: str) -> Optional[OwlFeatureResult]:
+        """Retrieve cached feature analysis."""
+        return self._feature_cache.get(key)
 
 
 class OwlMethod:
     """
-    OwlMethod for MindOT - data-driven decision making using ML.
+    Owl Method for MindOT Decision Engine.
+    
+    Provides data-driven option weighting based on Owl evaluation metrics.
     """
     
-    def __init__(self):
-        self.model = OwlModel()
-        self.feature_analysis = OwlFeatureAnalysis()
-        self._training_data: List[Tuple[np.ndarray, int]] = []
-    
-    def add_observation(self, features: np.ndarray, outcome: int) -> None:
-        """Add a training observation"""
-        self._training_data.append((features, outcome))
-    
-    def train(self) -> 'OwlMethod':
-        """Train on accumulated observations"""
-        if len(self._training_data) < 2:
-            raise ValueError("Need at least 2 observations to train")
-        
-        X = np.array([obs[0] for obs in self._training_data])
-        y = np.array([obs[1] for obs in self._training_data])
-        
-        self.model.fit(X, y)
-        return self
-    
-    def evaluate_decision(self, features: np.ndarray) -> Dict[str, Any]:
+    def __init__(
+        self,
+        model: Optional[OwlModel] = None,
+        features: Optional[OwlFeatureAnalysis] = None
+    ):
         """
-        Evaluate a decision based on historical patterns.
+        Initialize Owl method.
         
         Args:
-            features: Feature vector for the decision
+            model: OwlModel instance for evaluation
+            features: OwlFeatureAnalysis instance for feature analysis
+        """
+        self.model = model or OwlModel()
+        self.features = features or OwlFeatureAnalysis()
+        
+    def weight_options_by_performance(
+        self,
+        options: list[str],
+        performance_data: dict[str, tuple[np.ndarray, np.ndarray]]
+    ) -> dict[str, float]:
+        """
+        Weight options based on historical performance.
+        
+        Args:
+            options: List of option names
+            performance_data: Dict mapping option to (y_true, y_pred_proba)
             
         Returns:
-            Dictionary with evaluation metrics
+            Dict mapping option to weight score
         """
-        if not self.model._is_fitted:
-            return {
-                'status': 'not_trained',
-                'message': 'Add observations and train first'
-            }
+        weights = {}
         
-        X = np.array([features])
-        proba = self.model.predict_proba(X)[0]
-        pred = self.model.predict(X)[0]
-        
-        return {
-            'status': 'success',
-            'predicted_outcome': int(pred),
-            'confidence': float(max(proba)),
-            'probabilities': proba.tolist()
-        }
+        for option in options:
+            if option not in performance_data:
+                weights[option] = 0.0
+                continue
+                
+            y_true, y_pred_proba = performance_data[option]
+            y_pred = np.argmax(y_pred_proba, axis=1) if y_pred_proba.ndim > 1 else (y_pred_proba > 0.5).astype(int)
+            
+            result = self.model.evaluate(y_true, y_pred, y_pred_proba, store=False)
+            
+            # Composite score: higher AUC, lower LogLoss, higher Accuracy
+            score = (
+                result.auc * 0.5 +
+                (1 - min(result.log_loss, 1)) * 0.3 +
+                result.accuracy * 0.2
+            )
+            weights[option] = score
+            
+        # Normalize weights to sum to 1
+        total = sum(weights.values())
+        if total > 0:
+            weights = {k: v / total for k, v in weights.items()}
+            
+        return weights
     
-    def get_feature_importance(self) -> Optional[Dict[str, float]]:
-        """Get feature importance scores"""
-        if len(self._training_data) < 2:
-            return None
+    def select_best_option(
+        self,
+        options: list[str],
+        performance_data: dict[str, tuple[np.ndarray, np.ndarray]]
+    ) -> str:
+        """
+        Select best option based on performance.
         
-        X = np.array([obs[0] for obs in self._training_data])
-        y = np.array([obs[1] for obs in self._training_data])
-        
-        analysis = self.feature_analysis.analyze_importance(X, y)
-        return analysis.feature_importance
+        Args:
+            options: List of option names
+            performance_data: Dict mapping option to (y_true, y_pred_proba)
+            
+        Returns:
+            Name of best option
+        """
+        weights = self.weight_options_by_performance(options, performance_data)
+        return max(weights, key=weights.get)
+
+
+# Backwards compatibility
+__all__ = [
+    "OwlEvaluationResult",
+    "OwlFeatureResult", 
+    "OwlModel",
+    "OwlFeatureAnalysis",
+    "OwlMethod",
+    "MICROMOLE_AVAILABLE"
+]

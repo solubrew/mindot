@@ -1,365 +1,510 @@
 """
-Metrologic Integration for MindOT
-Uses pandas_ta for technical analysis indicators
+Metrologic Integration for MindOT Decision Engine
+
+Provides technical analysis and financial indicators using pandas_ta.
+Uses micromole for in-process data storage and results collection.
+
+Dependency Chain:
+    sklearn → owl → micromole → pycurity → squirl → falcon
+                    ↓
+          (data storage for large datasets + results)
 """
+
+from typing import Any, Optional
+from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
-from typing import List, Dict, Any, Optional, Union
-from dataclasses import dataclass
-from datetime import datetime
+import pandas_ta as ta
+
+# Try to import micromole for storage (optional dependency)
+try:
+    from micromole import MicroStash
+    MICROMOLE_AVAILABLE = True
+except ImportError:
+    MICROMOLE_AVAILABLE = False
 
 
 @dataclass
-class TechnicalIndicators:
-    """Container for technical indicator values"""
-    sma: Optional[float] = None
-    ema: Optional[float] = None
-    rsi: Optional[float] = None
-    macd: Optional[Dict[str, float]] = None
-    bollinger: Optional[Dict[str, float]] = None
-    atr: Optional[float] = None
-    adx: Optional[float] = None
+class TechnicalIndicatorResult:
+    """Result of technical indicator analysis."""
+    sma: Optional[pd.Series] = None
+    ema: Optional[pd.Series] = None
+    rsi: Optional[pd.Series] = None
+    macd: Optional[pd.DataFrame] = None
+    bollinger: Optional[pd.DataFrame] = None
+    adx: Optional[pd.Series] = None
+    metadata: dict = field(default_factory=dict)
 
 
 @dataclass
 class TrendSignal:
-    """Container for trend analysis signals"""
+    """Trend direction and strength signal."""
     direction: str  # 'uptrend', 'downtrend', 'sideways'
     strength: float  # 0.0 to 1.0
-    signals: List[str]
-    indicators: TechnicalIndicators
+    confidence: float  # 0.0 to 1.0
+    signals: list[str] = field(default_factory=list)
+    metadata: dict = field(default_factory=dict)
 
 
 class MetrologicModel:
     """
-    Metrologic Model for time-series analysis and technical indicators.
-    Uses pandas_ta for calculations.
+    Metrologic Model for MindOT Decision Engine.
+    
+    Uses pandas_ta for technical analysis with micromole for data storage.
     """
     
-    def __init__(self, data: Optional[pd.DataFrame] = None):
+    def __init__(self, storage_name: str = "mindot_metrologic"):
         """
         Initialize Metrologic model.
         
         Args:
-            data: Optional DataFrame with OHLCV data
+            storage_name: Name for micromole storage instance
         """
-        self.data = data
-        self._indicators: Optional[TechnicalIndicators] = None
-    
-    def set_data(self, data: pd.DataFrame) -> 'MetrologicModel':
-        """
-        Set price data.
+        self._storage_name = storage_name
+        self._results_cache: dict = {}
         
-        Args:
-            data: DataFrame with at least 'close' column, optionally OHLC
+        # Initialize micromole storage if available
+        if MICROMOLE_AVAILABLE:
+            try:
+                self._stash = MicroStash(storage_name)
+            except Exception:
+                self._stash = None
+        else:
+            self._stash = None
             
-        Returns:
-            Self for chaining
-        """
-        self.data = data
-        return self
-    
     def calculate_indicators(
-        self, 
-        close: Optional[pd.Series] = None,
-        high: Optional[pd.Series] = None,
-        low: Optional[pd.Series] = None,
-        volume: Optional[pd.Series] = None
-    ) -> TechnicalIndicators:
+        self,
+        data: pd.DataFrame,
+        indicators: Optional[list[str]] = None,
+        store: bool = True
+    ) -> TechnicalIndicatorResult:
         """
-        Calculate technical indicators.
+        Calculate technical indicators on price data.
         
         Args:
-            close: Close prices (uses data['close'] if not provided)
-            high: High prices
-            low: Low prices
-            volume: Volume
+            data: DataFrame with 'Open', 'High', 'Low', 'Close', 'Volume' columns
+            indicators: List of indicators to calculate (default: all)
+            store: Whether to store results in micromole
             
         Returns:
-            TechnicalIndicators with calculated values
+            TechnicalIndicatorResult with indicator values
         """
+        if indicators is None:
+            indicators = ['sma', 'ema', 'rsi', 'macd', 'bollinger', 'adx']
+            
+        result = TechnicalIndicatorResult(
+            metadata={
+                "indicators_requested": indicators,
+                "data_length": len(data),
+                "columns": list(data.columns)
+            }
+        )
+        
+        # Ensure required columns
+        close = data['close'] if 'close' in data.columns else data.get('Close')
+        high = data['high'] if 'high' in data.columns else data.get('High')
+        low = data['low'] if 'low' in data.columns else data.get('Low')
+        volume = data['volume'] if 'volume' in data.columns else data.get('Volume')
+        
         if close is None:
-            if self.data is None or 'close' not in self.data:
-                raise ValueError("No close data available")
-            close = self.data['close']
-        
-        if high is None and self.data is not None and 'high' in self.data:
-            high = self.data['high']
-        if low is None and self.data is not None and 'low' in self.data:
-            low = self.data['low']
-        if volume is None and self.data is not None and 'volume' in self.data:
-            volume = self.data['volume']
-        
-        # Calculate indicators using pandas_ta
-        indicators = TechnicalIndicators()
-        
-        # SMA & EMA
-        try:
-            indicators.sma = float(ta.sma(close, length=20).iloc[-1])
-            indicators.ema = float(ta.ema(close, length=20).iloc[-1])
-        except Exception:
-            pass
-        
-        # RSI
-        try:
-            indicators.rsi = float(ta.rsi(close, length=14).iloc[-1])
-        except Exception:
-            pass
-        
-        # MACD
-        try:
-            macd = ta.macd(close)
-            if macd is not None and not macd.empty:
-                indicators.macd = {
-                    'macd': float(macd.iloc[-1]['MACD_12_26_9']),
-                    'signal': float(macd.iloc[-1]['MACDh_12_26_9']),
-                    'histogram': float(macd.iloc[-1]['MACDs_12_26_9'])
-                }
-        except Exception:
-            pass
-        
-        # Bollinger Bands
-        try:
-            bbands = ta.bbands(close, length=20, std=2)
-            if bbands is not None and not bbands.empty:
-                indicators.bollinger = {
-                    'upper': float(bbands.iloc[-1]['BBU_20_2.0']),
-                    'middle': float(bbands.iloc[-1]['BBM_20_2.0']),
-                    'lower': float(bbands.iloc[-1]['BBL_20_2.0']),
-                    'width': float(bbands.iloc[-1]['BBW_20_2.0']),
-                    'percent': float(bbands.iloc[-1]['BBP_20_2.0'])
-                }
-        except Exception:
-            pass
-        
-        # ATR (Average True Range)
-        if high is not None and low is not None:
-            try:
-                indicators.atr = float(ta.atr(high, low, close, length=14).iloc[-1])
-            except Exception:
-                pass
-        
-        # ADX (Average Directional Index)
-        if high is not None and low is not None:
-            try:
-                indicators.adx = float(ta.adx(high, low, close, length=14).iloc[-1])
-            except Exception:
-                pass
-        
-        self._indicators = indicators
-        return indicators
+            return result
+            
+        # Calculate each indicator
+        if 'sma' in indicators:
+            result.sma = ta.sma(close, length=20)
+            
+        if 'ema' in indicators:
+            result.ema = ta.ema(close, length=20)
+            
+        if 'rsi' in indicators:
+            result.rsi = ta.rsi(close, length=14)
+            
+        if 'macd' in indicators:
+            macd = ta.macd(close, fast=12, slow=26, signal=9)
+            if macd is not None:
+                result.macd = macd
+                
+        if 'bollinger' in indicators:
+            bb = ta.bbands(close, length=20, std=2)
+            if bb is not None:
+                result.bollinger = bb
+                
+        if 'adx' in indicators:
+            if high is not None and low is not None:
+                result.adx = ta.adx(high, low, close, length=14)
+                
+        if store:
+            self._cache_result("indicators", result)
+            self._store_to_micromole("indicators", result)
+            
+        return result
     
-    def analyze_trend(self) -> TrendSignal:
+    def analyze_trend(
+        self,
+        data: pd.DataFrame,
+        store: bool = True
+    ) -> TrendSignal:
         """
-        Analyze current trend based on indicators.
+        Analyze trend direction and strength.
         
+        Args:
+            data: DataFrame with price data
+            store: Whether to store results in micromole
+            
         Returns:
-            TrendSignal with direction, strength, and signals
+            TrendSignal with direction, strength, and confidence
         """
-        if self._indicators is None:
-            self.calculate_indicators()
+        close = data['close'] if 'close' in data.columns else data.get('Close')
+        high = data['high'] if 'high' in data.columns else data.get('High')
+        low = data['low'] if 'low' in data.columns else data.get('Low')
         
-        indicators = self._indicators
+        if close is None or len(close) < 20:
+            return TrendSignal(
+                direction="sideways",
+                strength=0.0,
+                confidence=0.0,
+                signals=["insufficient_data"]
+            )
+            
         signals = []
         
-        # Determine direction
-        direction = 'sideways'
-        if indicators.sma is not None and indicators.ema is not None:
-            if indicators.ema > indicators.sma:
-                direction = 'uptrend'
-                signals.append('EMA above SMA - bullish')
-            elif indicators.ema < indicators.sma:
-                direction = 'downtrend'
-                signals.append('EMA below SMA - bearish')
+        # SMA trend
+        sma_20 = ta.sma(close, length=20)
+        sma_50 = ta.sma(close, length=50) if len(close) >= 50 else sma_20
         
-        # RSI signals
-        if indicators.rsi is not None:
-            if indicators.rsi > 70:
-                signals.append(f'RSI overbought ({indicators.rsi:.1f})')
-            elif indicators.rsi < 30:
-                signals.append(f'RSI oversold ({indicators.rsi:.1f})')
-        
-        # MACD signals
-        if indicators.macd is not None:
-            if indicators.macd['histogram'] > 0:
-                signals.append('MACD histogram positive - bullish momentum')
+        if sma_20 is not None and sma_50 is not None:
+            if sma_20.iloc[-1] > sma_50.iloc[-1]:
+                signals.append("sma_bullish")
+                direction = "uptrend"
+            elif sma_20.iloc[-1] < sma_50.iloc[-1]:
+                signals.append("sma_bearish")
+                direction = "downtrend"
             else:
-                signals.append('MACD histogram negative - bearish momentum')
+                signals.append("sma_neutral")
+                direction = "sideways"
+                
+        # RSI trend
+        rsi = ta.rsi(close, length=14)
+        if rsi is not None:
+            rsi_val = rsi.iloc[-1]
+            if rsi_val > 70:
+                signals.append("rsi_overbought")
+            elif rsi_val < 30:
+                signals.append("rsi_oversold")
+            elif rsi_val > 50:
+                signals.append("rsi_bullish")
+            else:
+                signals.append("rsi_bearish")
+                
+        # MACD trend
+        macd = ta.macd(close, fast=12, slow=26, signal=9)
+        if macd is not None:
+            macd_hist = macd.iloc[:, 2]  # Histogram column
+            if macd_hist.iloc[-1] > 0:
+                signals.append("macd_bullish")
+            elif macd_hist.iloc[-1] < 0:
+                signals.append("macd_bearish")
+                
+        # Calculate strength (0-1)
+        bullish_count = sum(1 for s in signals if 'bullish' in s or 'oversold' in s)
+        bearish_count = sum(1 for s in signals if 'bearish' in s or 'overbought' in s)
+        total = len(signals)
         
-        # Bollinger signals
-        if indicators.bollinger is not None and indicators.sma is not None:
-            if close_prices := (self.data['close'] if self.data is not None else None):
-                if len(close_prices) > 0:
-                    current_close = float(close_prices.iloc[-1])
-                    bb = indicators.bollinger
-                    if current_close > bb['upper']:
-                        signals.append('Price above upper Bollinger Band')
-                    elif current_close < bb['lower']:
-                        signals.append('Price below lower Bollinger Band')
+        if total > 0:
+            strength = max(bullish_count, bearish_count) / total
+        else:
+            strength = 0.0
+            
+        # Determine direction
+        if bullish_count > bearish_count:
+            direction = "uptrend"
+        elif bearish_count > bullish_count:
+            direction = "downtrend"
+        else:
+            direction = "sideways"
+            
+        # Confidence based on signal consensus
+        confidence = abs(bullish_count - bearish_count) / max(total, 1)
         
-        # Calculate strength
-        strength = 0.5
-        signal_count = len(signals)
-        if signal_count >= 3:
-            strength = 0.9
-        elif signal_count == 2:
-            strength = 0.7
-        elif signal_count == 1:
-            strength = 0.5
-        
-        # Adjust based on ADX
-        if indicators.adx is not None:
-            if indicators.adx > 25:
-                strength = min(1.0, strength + 0.2)
-            elif indicators.adx < 20:
-                strength = max(0.0, strength - 0.2)
-        
-        return TrendSignal(
+        result = TrendSignal(
             direction=direction,
             strength=strength,
+            confidence=confidence,
             signals=signals,
-            indicators=indicators
+            metadata={
+                "bullish_signals": bullish_count,
+                "bearish_signals": bearish_count,
+                "total_signals": total,
+                "data_length": len(close)
+            }
         )
+        
+        if store:
+            self._cache_result("trend", result)
+            self._store_to_micromole("trend", result)
+            
+        return result
+    
+    def generate_signals(
+        self,
+        data: pd.DataFrame,
+        store: bool = True
+    ) -> dict[str, Any]:
+        """
+        Generate BUY/SELL/HOLD signals.
+        
+        Args:
+            data: DataFrame with price data
+            store: Whether to store results in micromole
+            
+        Returns:
+            Dict with signals and metadata
+        """
+        trend = self.analyze_trend(data, store=False)
+        indicators = self.calculate_indicators(data, store=False)
+        
+        # Generate signal based on trend and indicators
+        if trend.direction == "uptrend" and trend.strength > 0.6:
+            signal = "BUY"
+        elif trend.direction == "downtrend" and trend.strength > 0.6:
+            signal = "SELL"
+        else:
+            signal = "HOLD"
+            
+        result = {
+            "signal": signal,
+            "trend": trend.direction,
+            "strength": trend.strength,
+            "confidence": trend.confidence,
+            "signals": trend.signals,
+            "metadata": {
+                **trend.metadata,
+                **indicators.metadata
+            }
+        }
+        
+        if store:
+            self._cache_result("signals", result)
+            self._store_to_micromole("signals", result)
+            
+        return result
+    
+    def _cache_result(self, key: str, result: Any):
+        """Cache result in memory."""
+        self._results_cache[key] = result
+        
+    def _store_to_micromole(self, key: str, result: Any):
+        """Store result to micromole if available."""
+        if self._stash is not None:
+            try:
+                # Convert result to storable format
+                if isinstance(result, TrendSignal):
+                    data = {
+                        "direction": result.direction,
+                        "strength": float(result.strength),
+                        "confidence": float(result.confidence),
+                        "signals": result.signals,
+                        "metadata": result.metadata
+                    }
+                else:
+                    data = result if isinstance(result, dict) else {"result": str(result)}
+                self._stash.write(f"metrologic_{key}", data)
+            except Exception:
+                pass  # Silently fail if storage unavailable
+        
+    def get_cached(self, key: str) -> Optional[Any]:
+        """Retrieve cached result."""
+        return self._results_cache.get(key)
+    
+    def get_stored(self, key: str) -> Optional[dict]:
+        """Retrieve result from micromole storage."""
+        if self._stash is not None:
+            try:
+                return self._stash.read(f"metrologic_{key}")
+            except Exception:
+                return None
+        return None
 
 
 class MetrologicMethod:
     """
-    MetrologicMethod for MindOT - time-series based decision support.
+    Metrologic Method for MindOT Decision Engine.
+    
+    Provides time-series analysis for decision context.
     """
     
-    def __init__(self):
-        self.model = MetrologicModel()
-        self._price_history: List[float] = []
-    
-    def add_price(self, price: float) -> None:
-        """Add a price observation"""
-        self._price_history.append(price)
-    
-    def add_prices(self, prices: List[float]) -> None:
-        """Add multiple price observations"""
-        self._price_history.extend(prices)
-    
-    def analyze_current(self) -> TrendSignal:
+    def __init__(self, model: Optional[MetrologicModel] = None):
         """
-        Analyze current market state.
+        Initialize Metrologic method.
         
+        Args:
+            model: MetrologicModel instance for analysis
+        """
+        self.model = model or MetrologicModel()
+        
+    def analyze_context(self, data: pd.DataFrame) -> dict[str, Any]:
+        """
+        Analyze decision context using technical analysis.
+        
+        Args:
+            data: DataFrame with time-series data
+            
         Returns:
-            TrendSignal with analysis
+            Dict with analysis results
         """
-        if len(self._price_history) < 20:
-            return TrendSignal(
-                direction='insufficient_data',
-                strength=0.0,
-                signals=['Need at least 20 price points'],
-                indicators=TechnicalIndicators()
-            )
+        trend = self.model.analyze_trend(data, store=False)
+        signals = self.model.generate_signals(data, store=False)
         
-        df = pd.DataFrame({'close': self._price_history})
-        self.model.set_data(df)
-        return self.model.analyze_trend()
+        return {
+            "trend": trend.direction,
+            "strength": trend.strength,
+            "confidence": trend.confidence,
+            "signal": signals["signal"],
+            "indicators": signals["signals"]
+        }
     
-    def generate_signals(self) -> Dict[str, str]:
+    def get_trend_score(self, data: pd.DataFrame) -> float:
         """
-        Generate BUY/SELL/HOLD signals.
+        Get a normalized trend score (-1 to 1).
         
+        Args:
+            data: DataFrame with price data
+            
         Returns:
-            Dictionary with signal recommendations
+            Trend score from -1 (bearish) to 1 (bullish)
         """
-        trend = self.analyze_current()
+        trend = self.model.analyze_trend(data, store=False)
         
-        signals = {}
-        
-        # RSI-based
-        if trend.indicators.rsi is not None:
-            if trend.indicators.rsi < 30:
-                signals['rsi'] = 'BUY (oversold)'
-            elif trend.indicators.rsi > 70:
-                signals['rsi'] = 'SELL (overbought)'
-            else:
-                signals['rsi'] = 'HOLD'
-        
-        # MACD-based
-        if trend.indicators.macd is not None:
-            if trend.indicators.macd['histogram'] > 0:
-                signals['macd'] = 'BUY (positive momentum)'
-            else:
-                signals['macd'] = 'SELL (negative momentum)'
-        
-        # Trend-based
-        signals['trend'] = f"{trend.direction.upper()} (strength: {trend.strength:.0%})"
-        
-        return signals
+        if trend.direction == "uptrend":
+            return trend.strength
+        elif trend.direction == "downtrend":
+            return -trend.strength
+        return 0.0
 
 
 class StatisticalAnalyzer:
     """
-    Statistical analysis for decision support.
+    Statistical Analysis for MindOT Decision Engine.
+    
+    Provides statistical computations using pandas/numpy.
     """
     
-    @staticmethod
-    def analyze(data: Union[List[float], np.ndarray]) -> Dict[str, float]:
+    def __init__(self, storage_name: str = "mindot_stats"):
         """
-        Perform statistical analysis on data.
+        Initialize statistical analyzer.
         
         Args:
-            data: Numeric data
+            storage_name: Name for micromole storage instance
+        """
+        self._storage_name = storage_name
+        self._stats_cache: dict = {}
+        
+        # Initialize micromole storage if available
+        if MICROMOLE_AVAILABLE:
+            try:
+                self._stash = MicroStash(storage_name)
+            except Exception:
+                self._stash = None
+        else:
+            self._stash = None
+            
+    def compute_statistics(
+        self,
+        data: np.ndarray,
+        store: bool = True
+    ) -> dict[str, float]:
+        """
+        Compute basic statistics on data.
+        
+        Args:
+            data: Array-like data
+            store: Whether to cache results
             
         Returns:
-            Dictionary with statistical measures
+            Dict with statistics
         """
         arr = np.array(data)
         
-        return {
-            'mean': float(np.mean(arr)),
-            'median': float(np.median(arr)),
-            'std': float(np.std(arr)),
-            'min': float(np.min(arr)),
-            'max': float(np.max(arr)),
-            'range': float(np.max(arr) - np.min(arr)),
-            'cv': float(np.std(arr) / np.mean(arr)) if np.mean(arr) != 0 else 0.0,
-            'q25': float(np.percentile(arr, 25)),
-            'q75': float(np.percentile(arr, 75)),
-            'iqr': float(np.percentile(arr, 75) - np.percentile(arr, 25)),
-            'skew': float(pd.Series(arr).skew()) if len(arr) > 2 else 0.0,
-            'kurtosis': float(pd.Series(arr).kurtosis()) if len(arr) > 3 else 0.0
+        stats = {
+            "mean": float(np.mean(arr)),
+            "std": float(np.std(arr)),
+            "min": float(np.min(arr)),
+            "max": float(np.max(arr)),
+            "median": float(np.median(arr)),
+            "cv": float(np.std(arr) / np.mean(arr)) if np.mean(arr) != 0 else 0.0,
+            "q25": float(np.percentile(arr, 25)),
+            "q75": float(np.percentile(arr, 75)),
+            "n": len(arr)
         }
+        
+        if store:
+            self._stats_cache["statistics"] = stats
+            self._store_to_micromole("statistics", stats)
+            
+        return stats
     
-    @staticmethod
-    def compare_distributions(
-        data1: Union[List[float], np.ndarray],
-        data2: Union[List[float], np.ndarray]
-    ) -> Dict[str, Any]:
+    def compute_returns(
+        self,
+        prices: pd.Series,
+        store: bool = True
+    ) -> pd.Series:
         """
-        Compare two distributions.
+        Compute returns from prices.
         
         Args:
-            data1: First dataset
-            data2: Second dataset
+            prices: Series of prices
+            store: Whether to cache results
             
         Returns:
-            Comparison metrics
+            Series of returns
         """
-        arr1 = np.array(data1)
-        arr2 = np.array(data2)
+        returns = prices.pct_change().dropna()
         
-        return {
-            'mean_diff': float(np.mean(arr1) - np.mean(arr2)),
-            'std_ratio': float(np.std(arr1) / np.std(arr2)) if np.std(arr2) != 0 else 0.0,
-            'overlap_coefficient': StatisticalAnalyzer._overlap_coefficient(arr1, arr2)
-        }
+        if store:
+            self._stats_cache["returns"] = returns.to_dict()
+            self._store_to_micromole("returns", returns.to_dict())
+            
+        return returns
     
-    @staticmethod
-    def _overlap_coefficient(a: np.ndarray, b: np.ndarray) -> float:
-        """Calculate overlap coefficient between two distributions"""
-        min_val = max(a.min(), b.min())
-        max_val = min(a.max(), b.max())
+    def compute_volatility(
+        self,
+        returns: pd.Series,
+        window: int = 20,
+        store: bool = True
+    ) -> pd.Series:
+        """
+        Compute rolling volatility.
         
-        if max_val <= min_val:
-            return 0.0
+        Args:
+            returns: Series of returns
+            window: Rolling window size
+            store: Whether to cache results
+            
+        Returns:
+            Series of rolling volatility
+        """
+        volatility = returns.rolling(window=window).std() * np.sqrt(252)
         
-        overlap = max_val - min_val
-        return float(overlap / min(a.max() - a.min(), b.max() - b.min()))
+        if store:
+            self._stats_cache["volatility"] = volatility.to_dict()
+            
+        return volatility
+    
+    def _store_to_micromole(self, key: str, data: dict):
+        """Store data to micromole if available."""
+        if self._stash is not None:
+            try:
+                self._stash.write(f"stats_{key}", data)
+            except Exception:
+                pass
 
 
-# Import pandas_ta as 'ta' for convenience
-import pandas_ta as ta
+# Backwards compatibility
+__all__ = [
+    "TechnicalIndicatorResult",
+    "TrendSignal",
+    "MetrologicModel",
+    "MetrologicMethod",
+    "StatisticalAnalyzer",
+    "MICROMOLE_AVAILABLE"
+]
