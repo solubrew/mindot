@@ -2,7 +2,7 @@
 name = "mindot"
 version = "0.0.1.0.1.2"
 description = "A lightweight personal AI assistant framework"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 license = { file = "LICENSE" }
 readme = { file = "README.md", content-type = "text/x-rst" }
 authors = [
@@ -65,13 +65,9 @@ include = [
 [tool.hatch.build.targets.sdist]
 include = [
     "mindot/",
-    "bridge/",
     "README.md",
     "LICENSE",
 ]
-
-[tool.hatch.build.targets.wheel.force-include]
-"bridge" = "mindot/bridge"
 
 [tool.ruff]
 line-length = 100
@@ -84,47 +80,10 @@ ignore = ["E501"]
 [tool.black]
 line-length = 120
 skip-string-normalization = false
+
 [project.urls]
 Homepage = "https://www.solutionsbrewer.com/"
 Changelog = "CHANGELOG.rst"
-
-[tool.setuptools]
-include-package-data = true
-
-[tool.setuptools.dynamic]
-dependencies = { file = ["requirements.txt"] }
-
-# Flat layout: project root contains "mindot" and a sibling "test_mindot".
-# Limit discovery to only the actual package.
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["mindot", "mindot.*"]
-exclude = [
-    "test*",
-    "tests*",
-    "docs*",
-    "examples*",
-    "scripts*",
-    "tools*",
-]
-[tool.setuptools.package-data]
-# keys are package names; globs are relative to the package dirs
-mindot = [
-    "**/*.yaml",
-]
-# Flake8 configuration
-[tool.flake8]
-exclude = [
-    ".tox",
-    ".git",
-    "__pycache__",
-    ".eggs",
-    "*.egg",
-    "build",
-    "dist",
-    "htmlcov",
-    "*/static/salt/formulas/*"]
-ignore = ["FI15", "FI16", "FI17", "FI5", "D107"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
