@@ -1,25 +1,178 @@
-[build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "mindot"
-version = "0.1.0"
-description = "Mind of Theseus (MindOT) decision engine"
-readme = "README.md"
+version = "0.0.1.0.1.2"
+description = "A lightweight personal AI assistant framework"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+readme = { file = "README.md", content-type = "text/x-rst" }
 authors = [
-    { name = "Solubrew" }
+    { name = "Maintainers", email = "solubrew@solutionsbrewer.com" },
+    { name = "nanobot contributors" }
 ]
-requires-python = ">=3.8"
-license = "MIT"
+
+keywords = ["ai", "agent", "chatbot"]
 classifiers = [
-    "Programming Language :: Python :: 3",
-    "Operating System :: OS Independent",
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: System Administrators",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Utilities"]
+
+dependencies = [
+    "typer>=0.20.0,<1.0.0",
+    "litellm>=1.81.5,<2.0.0",
+    "pydantic>=2.12.0,<3.0.0",
+    "pydantic-settings>=2.12.0,<3.0.0",
+    "websockets>=10.0.0,<17.0.0",
+    "websocket-client>=1.9.0,<2.0.0",
+    "httpx>=0.28.0,<1.0.0",
+    "oauth-cli-kit>=0.1.3,<1.0.0",
+    "loguru>=0.7.3,<1.0.0",
+    "readability-lxml>=0.8.4,<1.0.0",
+    "rich>=12.0.0,<15.0.0",
+    "croniter>=6.0.0,<7.0.0",
+    "dingtalk-stream>=0.24.0,<1.0.0",
+    "python-telegram-bot[socks]>=22.0,<23.0",
+    "lark-oapi>=1.5.0,<2.0.0",
+    "socksio>=1.0.0,<2.0.0",
+    "python-socketio>=5.16.0,<6.0.0",
+    "msgpack>=1.1.0,<2.0.0",
+    "slack-sdk>=3.39.0,<4.0.0",
+    "slackify-markdown>=0.2.0,<1.0.0",
+    "qq-botpy>=1.2.0,<2.0.0",
+    "python-socks[asyncio]>=2.8.0,<3.0.0",
+    "prompt-toolkit>=3.0.50,<4.0.0",
+    "mcp>=1.26.0,<2.0.0",
+    "json-repair>=0.57.0,<1.0.0",
+    #"skillator>=0.1.0",
+    #"glain",
+    "typer",
 ]
 
-[tool.setuptools.packages.find]
-include = ["mindot*"]
-exclude = ["test_mindot*"]
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.0,<10.0.0",
+    "pytest-asyncio>=1.3.0,<2.0.0",
+    "ruff>=0.1.0",
+]
+graph = [
+    "neo4j>=5.0.0,<6.0.0",
+]
 
+[project.scripts]
+mindot = "mindot.cli.commands:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mindot"]
+
+[tool.hatch.build.targets.wheel.sources]
+"mindot" = "mindot"
+
+# Include non-Python files in skills
+[tool.hatch.build]
+include = [
+    "mindot/**/*.py",
+    "mindot/skills/**/*.md",
+    "mindot/skills/**/*.sh",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "mindot/",
+    "bridge/",
+    "README.md",
+    "LICENSE",
+]
+
+[tool.hatch.build.targets.wheel.force-include]
+"bridge" = "mindot/bridge"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 120
+skip-string-normalization = false
 [project.urls]
-"Homepage" = "https://github.com/solubrew/mindot"
+Homepage = "https://www.solutionsbrewer.com/"
+Changelog = "CHANGELOG.rst"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+# Flat layout: project root contains "mindot" and a sibling "test_mindot".
+# Limit discovery to only the actual package.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mindot", "mindot.*"]
+exclude = [
+    "test*",
+    "tests*",
+    "docs*",
+    "examples*",
+    "scripts*",
+    "tools*",
+]
+[tool.setuptools.package-data]
+# keys are package names; globs are relative to the package dirs
+mindot = [
+    "**/*.yaml",
+]
+# Flake8 configuration
+[tool.flake8]
+exclude = [
+    ".tox",
+    ".git",
+    "__pycache__",
+    ".eggs",
+    "*.egg",
+    "build",
+    "dist",
+    "htmlcov",
+    "*/static/salt/formulas/*"]
+ignore = ["FI15", "FI16", "FI17", "FI5", "D107"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests", "test"]
+mock_use_standalone_module = true
+norecursedirs = [
+    ".git",
+    ".tox",
+    ".env",
+    "__pycache__",
+    "dist",
+    "build",
+    "htmlcov"]
+collect_ignore = ["hook-*.py"]
+python_files = [
+    "test_*.py",
+    "*_test.py",
+    "tests.py"]
+addopts = [
+    "-rxEfsw",
+    "--strict",
+    "--doctest-modules",
+    "--doctest-glob=*.md",
+    "--tb=short"]
