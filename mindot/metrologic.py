@@ -2,7 +2,7 @@
 Metrologic Integration for MindOT Decision Engine
 
 Provides technical analysis and financial indicators using pandas_ta.
-Uses micromole for in-process data storage and results collection.
+Uses the actual metrologic package from tuh venv for analytics.
 
 Dependency Chain:
     sklearn → owl → micromole → pycurity → squirl → falcon
@@ -14,14 +14,22 @@ from typing import Any, Optional
 from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
-import pandas_ta as ta
 
-# Try to import micromole for storage (optional dependency)
+# Import from actual metrologic package (tuh venv)
 try:
-    from micromole import MicroStash
-    MICROMOLE_AVAILABLE = True
+    from metrologic.analytics import evaluation as metrologic_eval
+    from metrologic import analytics
+    METROLOGIC_AVAILABLE = True
+except ImportError as e:
+    METROLOGIC_AVAILABLE = False
+    print(f"Metrologic package not available: {e}")
+
+# Import pandas_ta directly (always available in tuh venv)
+try:
+    import pandas_ta as ta
+    PANDAS_TA_AVAILABLE = True
 except ImportError:
-    MICROMOLE_AVAILABLE = False
+    PANDAS_TA_AVAILABLE = False
 
 
 @dataclass
@@ -63,14 +71,16 @@ class MetrologicModel:
         self._storage_name = storage_name
         self._results_cache: dict = {}
         
-        # Initialize micromole storage if available
-        if MICROMOLE_AVAILABLE:
+        # Try to initialize micromole storage if owl is available
+        self._stash = None
+        try:
+            from owl import MicroStash
             try:
                 self._stash = MicroStash(storage_name)
             except Exception:
-                self._stash = None
-        else:
-            self._stash = None
+                pass
+        except ImportError:
+            pass
             
     def calculate_indicators(
         self,
@@ -89,6 +99,11 @@ class MetrologicModel:
         Returns:
             TechnicalIndicatorResult with indicator values
         """
+        if not PANDAS_TA_AVAILABLE:
+            return TechnicalIndicatorResult(
+                metadata={"error": "pandas_ta not available"}
+            )
+            
         if indicators is None:
             indicators = ['sma', 'ema', 'rsi', 'macd', 'bollinger', 'adx']
             
@@ -100,7 +115,7 @@ class MetrologicModel:
             }
         )
         
-        # Ensure required columns
+        # Ensure required columns (handle different case conventions)
         close = data['close'] if 'close' in data.columns else data.get('Close')
         high = data['high'] if 'high' in data.columns else data.get('High')
         low = data['low'] if 'low' in data.columns else data.get('Low')
@@ -297,6 +312,7 @@ class MetrologicModel:
         """Store result to micromole if available."""
         if self._stash is not None:
             try:
+                import json
                 # Convert result to storable format
                 if isinstance(result, TrendSignal):
                     data = {
@@ -308,7 +324,7 @@ class MetrologicModel:
                     }
                 else:
                     data = result if isinstance(result, dict) else {"result": str(result)}
-                self._stash.write(f"metrologic_{key}", data)
+                self._stash.write(f"metrologic_{key}", json.dumps(data))
             except Exception:
                 pass  # Silently fail if storage unavailable
         
@@ -320,7 +336,10 @@ class MetrologicModel:
         """Retrieve result from micromole storage."""
         if self._stash is not None:
             try:
-                return self._stash.read(f"metrologic_{key}")
+                import json
+                data = self._stash.read(f"metrologic_{key}")
+                if data:
+                    return json.loads(data)
             except Exception:
                 return None
         return None
@@ -399,14 +418,16 @@ class StatisticalAnalyzer:
         self._storage_name = storage_name
         self._stats_cache: dict = {}
         
-        # Initialize micromole storage if available
-        if MICROMOLE_AVAILABLE:
+        # Try to initialize micromole storage if owl is available
+        self._stash = None
+        try:
+            from owl import MicroStash
             try:
                 self._stash = MicroStash(storage_name)
             except Exception:
-                self._stash = None
-        else:
-            self._stash = None
+                pass
+        except ImportError:
+            pass
             
     def compute_statistics(
         self,
@@ -494,7 +515,8 @@ class StatisticalAnalyzer:
         """Store data to micromole if available."""
         if self._stash is not None:
             try:
-                self._stash.write(f"stats_{key}", data)
+                import json
+                self._stash.write(f"stats_{key}", json.dumps(data))
             except Exception:
                 pass
 
@@ -506,5 +528,6 @@ __all__ = [
     "MetrologicModel",
     "MetrologicMethod",
     "StatisticalAnalyzer",
-    "MICROMOLE_AVAILABLE"
+    "METROLOGIC_AVAILABLE",
+    "PANDAS_TA_AVAILABLE"
 ]

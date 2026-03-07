@@ -2,7 +2,7 @@
 Owl Integration for MindOT Decision Engine
 
 Provides data-driven option weighting using Owl's evaluation metrics.
-Uses micromole for in-process data storage and results collection.
+Uses the actual owl package from tuh venv for ML evaluation and metrics.
 
 Dependency Chain:
     sklearn → owl → micromole → pycurity → squirl → falcon
@@ -13,16 +13,25 @@ Dependency Chain:
 from typing import Any, Optional
 from dataclasses import dataclass, field
 import numpy as np
-from sklearn.metrics import roc_auc_score, log_loss, accuracy_score
-from sklearn.decomposition import PCA
-from sklearn.manifold import TSNE
 
-# Try to import micromole for storage (optional dependency)
+# Import from actual owl package (tuh venv)
 try:
-    from micromole import MicroStash
-    MICROMOLE_AVAILABLE = True
+    from owl import MicroStash
+    from owl.sources import DataSource
+    from owl.metrologic_integration import OwlMetrics, Metrologic as OwlMetrologic
+    OWL_AVAILABLE = True
+except ImportError as e:
+    OWL_AVAILABLE = False
+    print(f"Owl package not available: {e}")
+
+# Import sklearn directly for fallback
+try:
+    from sklearn.metrics import roc_auc_score, log_loss, accuracy_score
+    from sklearn.decomposition import PCA
+    from sklearn.manifold import TSNE
+    SKLEARN_AVAILABLE = True
 except ImportError:
-    MICROMOLE_AVAILABLE = False
+    SKLEARN_AVAILABLE = False
 
 
 @dataclass
@@ -31,6 +40,9 @@ class OwlEvaluationResult:
     auc: float
     log_loss: float
     accuracy: float
+    precision: float
+    recall: float
+    f1: float
     prediction_scores: np.ndarray = field(default_factory=lambda: np.array([]))
     metadata: dict = field(default_factory=dict)
 
@@ -49,7 +61,7 @@ class OwlModel:
     """
     Owl Model for MindOT Decision Engine.
     
-    Uses sklearn metrics wrapped with micromole for data storage.
+    Uses owl package metrics with sklearn backend.
     """
     
     def __init__(self, storage_name: str = "mindot_owl"):
@@ -63,13 +75,16 @@ class OwlModel:
         self._results_cache: dict = {}
         
         # Initialize micromole storage if available
-        if MICROMOLE_AVAILABLE:
+        if OWL_AVAILABLE:
             try:
                 self._stash = MicroStash(storage_name)
             except Exception:
                 self._stash = None
         else:
             self._stash = None
+            
+        # Use owl's OwlMetrics if available
+        self._owl_metrics = OwlMetrics() if OWL_AVAILABLE else None
             
     def evaluate(
         self,
@@ -90,10 +105,15 @@ class OwlModel:
         Returns:
             OwlEvaluationResult with metrics
         """
-        # Calculate metrics
+        # Calculate metrics using sklearn (always available)
         auc = self._calc_auc(y_true, y_pred_proba) if y_pred_proba is not None else 0.0
         logloss = self._calc_logloss(y_true, y_pred_proba) if y_pred_proba is not None else 0.0
         acc = accuracy_score(y_true, y_pred)
+        
+        # Additional metrics
+        prec = self._calc_precision(y_true, y_pred)
+        rec = self._calc_recall(y_true, y_pred)
+        f1 = self._calc_f1(y_true, y_pred)
         
         # Generate prediction scores
         scores = y_pred_proba[:, 1] if y_pred_proba is not None else y_pred.astype(float)
@@ -102,6 +122,9 @@ class OwlModel:
             auc=auc,
             log_loss=logloss,
             accuracy=acc,
+            precision=prec,
+            recall=rec,
+            f1=f1,
             prediction_scores=scores,
             metadata={
                 "n_samples": len(y_true),
@@ -119,6 +142,8 @@ class OwlModel:
     def _calc_auc(self, y_true: np.ndarray, y_pred_proba: np.ndarray) -> float:
         """Calculate AUC score."""
         try:
+            if y_pred_proba is None:
+                return 0.0
             if y_pred_proba.ndim == 2:
                 return roc_auc_score(y_true, y_pred_proba[:, 1])
             return roc_auc_score(y_true, y_pred_proba)
@@ -128,11 +153,37 @@ class OwlModel:
     def _calc_logloss(self, y_true: np.ndarray, y_pred_proba: np.ndarray) -> float:
         """Calculate log loss."""
         try:
+            if y_pred_proba is None:
+                return float('inf')
             if y_pred_proba.ndim == 2:
                 return log_loss(y_true, y_pred_proba)
             return log_loss(y_true, y_pred_proba)
         except ValueError:
             return float('inf')
+    
+    def _calc_precision(self, y_true: np.ndarray, y_pred: np.ndarray) -> float:
+        """Calculate precision."""
+        try:
+            from sklearn.metrics import precision_score
+            return precision_score(y_true, y_pred, zero_division=0)
+        except:
+            return 0.0
+    
+    def _calc_recall(self, y_true: np.ndarray, y_pred: np.ndarray) -> float:
+        """Calculate recall."""
+        try:
+            from sklearn.metrics import recall_score
+            return recall_score(y_true, y_pred, zero_division=0)
+        except:
+            return 0.0
+    
+    def _calc_f1(self, y_true: np.ndarray, y_pred: np.ndarray) -> float:
+        """Calculate F1 score."""
+        try:
+            from sklearn.metrics import f1_score
+            return f1_score(y_true, y_pred, zero_division=0)
+        except:
+            return 0.0
     
     def _cache_result(self, key: str, result: Any):
         """Cache result in memory."""
@@ -140,17 +191,21 @@ class OwlModel:
         
     def _store_to_micromole(self, key: str, result: Any):
         """Store result to micromole if available."""
-        if self._stash is not None:
+        if self._stash is not None and OWL_AVAILABLE:
             try:
+                import json
                 # Convert result to storable format
                 data = {
                     "auc": float(result.auc),
                     "log_loss": float(result.log_loss),
                     "accuracy": float(result.accuracy),
+                    "precision": float(result.precision),
+                    "recall": float(result.recall),
+                    "f1": float(result.f1),
                     "metadata": result.metadata
                 }
-                self._stash.write(f"owl_{key}", data)
-            except Exception:
+                self._stash.write(f"owl_{key}", json.dumps(data))
+            except Exception as e:
                 pass  # Silently fail if storage unavailable
                 
     def get_cached_result(self, key: str) -> Optional[Any]:
@@ -159,9 +214,12 @@ class OwlModel:
     
     def get_stored_result(self, key: str) -> Optional[dict]:
         """Retrieve result from micromole storage."""
-        if self._stash is not None:
+        if self._stash is not None and OWL_AVAILABLE:
             try:
-                return self._stash.read(f"owl_{key}")
+                import json
+                data = self._stash.read(f"owl_{key}")
+                if data:
+                    return json.loads(data)
             except Exception:
                 return None
         return None
@@ -185,7 +243,7 @@ class OwlFeatureAnalysis:
         self._feature_cache: dict = {}
         
         # Initialize micromole storage if available
-        if MICROMOLE_AVAILABLE:
+        if OWL_AVAILABLE:
             try:
                 self._stash = MicroStash(storage_name)
             except Exception:
@@ -210,6 +268,13 @@ class OwlFeatureAnalysis:
         Returns:
             OwlFeatureResult with PCA components
         """
+        if not SKLEARN_AVAILABLE:
+            return OwlFeatureResult(
+                pca_components=np.array([]),
+                pca_variance_explained=np.array([]),
+                metadata={"error": "sklearn not available"}
+            )
+            
         if n_components is None:
             n_components = min(X.shape)
             
@@ -251,6 +316,13 @@ class OwlFeatureAnalysis:
         Returns:
             OwlFeatureResult with t-SNE embedding
         """
+        if not SKLEARN_AVAILABLE:
+            return OwlFeatureResult(
+                pca_components=np.array([]),
+                pca_variance_explained=np.array([]),
+                metadata={"error": "sklearn not available"}
+            )
+            
         n_samples = X.shape[0]
         perplexity = min(perplexity, n_samples - 1)
         
@@ -318,15 +390,16 @@ class OwlFeatureAnalysis:
     
     def _store_to_micromole(self, key: str, result: OwlFeatureResult):
         """Store result to micromole if available."""
-        if self._stash is not None:
+        if self._stash is not None and OWL_AVAILABLE:
             try:
+                import json
                 data = {
                     "pca_variance_explained": result.pca_variance_explained.tolist() if len(result.pca_variance_explained) > 0 else [],
                     "metadata": result.metadata
                 }
                 if result.tsne_embedding is not None:
                     data["tsne_shape"] = result.tsne_embedding.shape
-                self._stash.write(f"owl_features_{key}", data)
+                self._stash.write(f"owl_features_{key}", json.dumps(data))
             except Exception:
                 pass
     
@@ -384,11 +457,12 @@ class OwlMethod:
             
             result = self.model.evaluate(y_true, y_pred, y_pred_proba, store=False)
             
-            # Composite score: higher AUC, lower LogLoss, higher Accuracy
+            # Composite score: higher AUC, lower LogLoss, higher Accuracy, F1
             score = (
-                result.auc * 0.5 +
-                (1 - min(result.log_loss, 1)) * 0.3 +
-                result.accuracy * 0.2
+                result.auc * 0.3 +
+                (1 - min(result.log_loss, 1)) * 0.2 +
+                result.accuracy * 0.2 +
+                result.f1 * 0.3
             )
             weights[option] = score
             
@@ -425,5 +499,6 @@ __all__ = [
     "OwlModel",
     "OwlFeatureAnalysis",
     "OwlMethod",
-    "MICROMOLE_AVAILABLE"
+    "OWL_AVAILABLE",
+    "SKLEARN_AVAILABLE"
 ]
