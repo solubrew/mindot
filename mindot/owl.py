@@ -14,6 +14,9 @@ from typing import Any, Optional
 from dataclasses import dataclass, field
 import numpy as np
 
+# Import from core for Method base class
+from mindot.core import Method, Decision
+
 # Import from actual owl package (tuh venv)
 try:
     from owl import MicroStash
@@ -490,6 +493,143 @@ class OwlMethod:
         """
         weights = self.weight_options_by_performance(options, performance_data)
         return max(weights, key=weights.get)
+
+    def evaluate(self, context: dict) -> "Decision":
+        """
+        Evaluate method for MindOT Engine compatibility.
+        
+        Args:
+            context: Dict with target, options, criteria, data, etc.
+            
+        Returns:
+            Decision object with evaluation results
+        """
+        from mindot.core import Decision
+        
+        target = context.get("target", "general")
+        options = context.get("options", [])
+        criteria = context.get("criteria", [])
+        data = context.get("data", {})
+        
+        # Handle importance_evaluation and tool_suitability targets
+        if target in ("importance_evaluation", "tool_suitability"):
+            return self._evaluate_importance_or_suitability(context)
+        
+        # Handle owl_features target
+        if target == "owl_features":
+            return self._evaluate_features(context)
+        
+        # Default: weight options by performance data
+        if data and options:
+            performance_data = {}
+            for opt in options:
+                if opt in data:
+                    # Data format: {option: {"y_true": [...], "y_pred_proba": [...]}}
+                    y_true = np.array(data[opt].get("y_true", []))
+                    y_pred_proba = np.array(data[opt].get("y_pred_proba", []))
+                    if len(y_true) > 0 and len(y_pred_proba) > 0:
+                        performance_data[opt] = (y_true, y_pred_proba)
+            
+            if performance_data:
+                best_option = self.select_best_option(options, performance_data)
+                weights = self.weight_options_by_performance(options, performance_data)
+                
+                return Decision(
+                    outcome=best_option,
+                    confidence=weights.get(best_option, 0.0),
+                    explanation=f"Owl evaluation selected {best_option} based on AUC/LogLoss metrics",
+                    reasoning={"method": "owl_evaluation", "weights": weights}
+                )
+        
+        # Fallback: return first option or undecided
+        outcome = options[0].get("name", "undecided") if options else "undecided"
+        return Decision(outcome=outcome, confidence=0.5, explanation="No performance data available")
+
+    def _evaluate_importance_or_suitability(self, context: dict) -> "Decision":
+        """Evaluate importance or tool suitability."""
+        from mindot.core import Decision
+        
+        target = context.get("target", "")
+        content = context.get("content", context.get("task", ""))
+        options = context.get("options", [])
+        
+        # Extract criteria and weights
+        criteria = context.get("criteria", [])
+        weights = {c.get("name", "default"): c.get("weight", 0.5) for c in criteria}
+        
+        # Simple heuristic-based evaluation
+        # In production, this would use actual ML models
+        risk_weight = weights.get("risk", 0.5)
+        
+        # Determine outcome based on content analysis
+        content_lower = content.lower()
+        
+        if target == "importance_evaluation":
+            # For importance: higher risk = higher importance = don't auto-move
+            is_risky = any(word in content_lower for word in ["delete", "remove", "drop", "truncate", "shutdown", "kill"])
+            is_reversible = any(word in content_lower for word in ["create", "add", "new", "enable", "start"])
+            
+            if is_risky and not is_reversible:
+                outcome = "ask_user"
+                confidence = 0.8
+            elif is_reversible:
+                outcome = "auto_move"
+                confidence = 0.7
+            else:
+                outcome = "ask_user"
+                confidence = 0.5
+                
+        elif target == "tool_suitability":
+            # For tool suitability: coding tasks = use wiggum
+            is_coding = any(word in content_lower for word in ["code", "implement", "fix", "bug", "refactor", "test"])
+            is_testable = any(word in content_lower for word in ["test", "verify", "check"])
+            
+            if is_coding and is_testable:
+                outcome = "use_wiggum"
+                confidence = 0.8
+            elif is_coding:
+                outcome = "use_wiggum"
+                confidence = 0.6
+            else:
+                outcome = "standard_loop"
+                confidence = 0.7
+        else:
+            outcome = "standard_loop"
+            confidence = 0.5
+        
+        explanation = f"{target} determined {outcome} based on content analysis"
+        
+        return Decision(
+            outcome=outcome,
+            confidence=confidence,
+            explanation=explanation,
+            reasoning={"method": "owl_evaluation", "target": target, "content": content}
+        )
+
+    def _evaluate_features(self, context: dict) -> "Decision":
+        """Evaluate features using PCA/t-SNE."""
+        from mindot.core import Decision
+        
+        data = context.get("data", {})
+        features = context.get("features", [])
+        
+        if not features or not data:
+            return Decision(
+                outcome="no_features",
+                confidence=0.0,
+                explanation="No feature data provided for analysis"
+            )
+        
+        # Use OwlFeatureAnalysis
+        feature_result = self.features.analyze(data, n_components=2)
+        
+        return Decision(
+            outcome="features_analyzed",
+            confidence=0.8,
+            explanation=f"Analyzed {len(features)} features using PCA/t-SNE",
+            reasoning={"method": "owl_features", "n_features": len(features)},
+            metadata={"feature_result": feature_result.to_dict() if hasattr(feature_result, 'to_dict') else {}}
+        )
 
 
 # Backwards compatibility

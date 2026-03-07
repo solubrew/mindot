@@ -156,19 +156,23 @@ class MetrologicModel:
     
     def analyze_trend(
         self,
-        data: pd.DataFrame,
+        data,
         store: bool = True
     ) -> TrendSignal:
         """
         Analyze trend direction and strength.
         
         Args:
-            data: DataFrame with price data
+            data: DataFrame with price data OR list of numerical values
             store: Whether to store results in micromole
             
         Returns:
             TrendSignal with direction, strength, and confidence
         """
+        # Handle list input by converting to DataFrame
+        if isinstance(data, (list, np.ndarray)):
+            data = pd.DataFrame({'close': data})
+        
         close = data['close'] if 'close' in data.columns else data.get('Close')
         high = data['high'] if 'high' in data.columns else data.get('High')
         low = data['low'] if 'low' in data.columns else data.get('Low')
