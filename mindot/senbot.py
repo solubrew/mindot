@@ -7,19 +7,8 @@ from typing import Any, Dict, List, Optional
 
 from loguru import logger
 
-try:
-    from senbot.agent.tools.base import Tool
-    SENBOT_AVAILABLE = True
-except ImportError:
-    # Fallback to a simple class if senbot is not installed in the current environment
-    class Tool:
-        name = "mindot"
-        description = ""
-        parameters = {}
-        
-        def __init__(self, *args, **kwargs): pass
-        async def execute(self, **kwargs): pass
-    SENBOT_AVAILABLE = False
+from senbot.agent.tools.base import Tool
+SENBOT_AVAILABLE = True
 
 # Import from core using absolute import
 from mindot.core import Engine, Decision, Method
