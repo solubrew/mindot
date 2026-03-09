@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 # Import the base methods
+from mindot.core import Method, Decision
 from mindot.owl import OwlModel, OwlFeatureAnalysis, OwlMethod
 from mindot.metrologic import MetrologicModel, MetrologicMethod, StatisticalAnalyzer
 
@@ -56,7 +57,7 @@ class EnsembleResult:
     voting_method: str
 
 
-class AdvancedDecisionMethod:
+class AdvancedDecisionMethod(Method):
     """
     Advanced Decision Method combining Owl and Metrologic.
     
@@ -64,11 +65,36 @@ class AdvancedDecisionMethod:
     for comprehensive decision-making.
     """
     
-    def __init__(self):
+    def __init__(
+        self,
+        name: str = "advanced_decision",
+        models: Optional[list] = None
+    ):
         """Initialize advanced decision method."""
+        super().__init__(name=name, models=models)
         self.owl = OwlMethod()
         self.metrologic = MetrologicMethod()
         self.stats = StatisticalAnalyzer()
+
+    def evaluate(self, context: dict) -> Decision:
+        """
+        Evaluate method for MindOT Engine compatibility.
+        """
+        options = context.get("options", [])
+        if isinstance(options, list) and options and isinstance(options[0], str):
+            # Convert simple string options to dicts for decide method
+            options_dict = [{"name": opt} for opt in options]
+        else:
+            options_dict = options
+            
+        result = self.decide(context, options_dict, context.get("criteria"))
+        
+        return Decision(
+            outcome=result.get("best_option"),
+            confidence=result.get("confidence", 0.0),
+            explanation=result.get("rationale", ""),
+            reasoning=result
+        )
     
     def decide(
         self,
@@ -277,7 +303,7 @@ class AdvancedDecisionMethod:
         }
 
 
-class EnsembleDecisionMethod:
+class EnsembleDecisionMethod(Method):
     """
     Ensemble Decision Method for MindOT.
     
@@ -285,13 +311,21 @@ class EnsembleDecisionMethod:
     Uses micromole for storing voting history and results.
     """
     
-    def __init__(self, storage_name: str = "mindot_ensemble"):
+    def __init__(
+        self,
+        name: str = "ensemble_vote",
+        models: Optional[list] = None,
+        storage_name: str = "mindot_ensemble"
+    ):
         """
         Initialize ensemble decision method.
         
         Args:
+            name: Name of the method (for MindOT compatibility)
+            models: List of models (for MindOT compatibility)
             storage_name: Name for micromole storage instance
         """
+        super().__init__(name=name, models=models)
         self._storage_name = storage_name
         self._history: list[dict] = []
         
@@ -308,7 +342,42 @@ class EnsembleDecisionMethod:
         self.owl = OwlMethod()
         self.metrologic = MetrologicMethod()
         self.advanced = AdvancedDecisionMethod()
+
+    def evaluate(self, context: dict) -> Decision:
+        """
+        Evaluate method for MindOT Engine compatibility.
+        """
+        options = context.get("options", [])
+        methods = context.get("methods", ["owl", "metrologic"])
         
+        # Performance data might be in 'data'
+        data = context.get("data")
+        
+        # Trend data might be in 'timeseries' or 'data'
+        trend_data = context.get("timeseries")
+        if trend_data is None and isinstance(data, pd.DataFrame):
+            trend_data = data
+            
+        result = self.vote(
+            options=options,
+            methods=methods,
+            performance_data=data if isinstance(data, dict) else None,
+            trend_data=trend_data,
+            voting_method=context.get("voting_method", EnsembleVoting.WEIGHTED),
+            weights=context.get("weights")
+        )
+        
+        return Decision(
+            outcome=result.winning_option,
+            confidence=result.confidence,
+            explanation=f"Ensemble voting selected {result.winning_option} with {result.confidence:.2f} confidence",
+            reasoning={
+                "votes": result.vote_counts,
+                "total_votes": result.total_votes,
+                "voting_method": result.voting_method
+            }
+        )
+
     def vote(
         self,
         options: list[str],

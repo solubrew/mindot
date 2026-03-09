@@ -349,22 +349,66 @@ class MetrologicModel:
         return None
 
 
-class MetrologicMethod:
+from mindot.core import Method, Decision
+
+class MetrologicMethod(Method):
     """
     Metrologic Method for MindOT Decision Engine.
     
     Provides time-series analysis for decision context.
     """
     
-    def __init__(self, model: Optional[MetrologicModel] = None):
+    def __init__(
+        self,
+        name: str = "metrologic_indicators",
+        models: Optional[list] = None,
+        model: Optional[MetrologicModel] = None
+    ):
         """
         Initialize Metrologic method.
         
         Args:
+            name: Name of the method (for MindOT compatibility)
+            models: List of models (for MindOT compatibility)
             model: MetrologicModel instance for analysis
         """
+        super().__init__(name=name, models=models)
         self.model = model or MetrologicModel()
         
+    def evaluate(self, context: dict[str, Any]) -> Decision:
+        """
+        Evaluate method for MindOT Engine compatibility.
+        
+        Args:
+            context: Dict with data, options, etc.
+            
+        Returns:
+            Decision object with evaluation results
+        """
+        data = context.get("data")
+        if data is None:
+            # Try to get from timeseries or other keys
+            data = context.get("timeseries")
+            
+        if data is not None:
+            if isinstance(data, list):
+                # Convert list to DataFrame
+                df = pd.DataFrame(data)
+            elif isinstance(data, dict):
+                df = pd.DataFrame([data])
+            else:
+                df = data
+                
+            analysis = self.analyze_context(df)
+            return Decision(
+                outcome=analysis["signal"],
+                confidence=analysis["confidence"],
+                explanation=f"Metrologic analysis suggests {analysis['signal']} trend",
+                reasoning=analysis
+            )
+            
+        return Decision(outcome="neutral", confidence=0.0, explanation="No data provided for Metrologic analysis")
+
     def analyze_context(self, data: pd.DataFrame) -> dict[str, Any]:
         """
         Analyze decision context using technical analysis.

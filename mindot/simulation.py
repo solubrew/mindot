@@ -2,6 +2,40 @@ import random
 from typing import Dict, Any, List, Callable, Optional
 from .core import Method, Decision
 
+class OutcomeSimulator(Method):
+    """
+    Outcome Simulation: Simulates outcomes based on a simulation function.
+    """
+    def __init__(self, name: str, iterations: int = 100):
+        super().__init__(name)
+        self.iterations = iterations
+
+    def evaluate(self, context: Dict[str, Any]) -> Decision:
+        """
+        Expects context to have 'options' (list of dicts) and 'simulate_fn' (callable).
+        """
+        options = context.get("options", [])
+        simulate_fn = context.get("simulate_fn")
+        if not options or not simulate_fn:
+            return Decision(outcome=None, confidence=0.0, explanation="Missing options or simulate_fn.")
+
+        sim_results = {}
+        for opt in options:
+            opt_name = opt.get("name", "Unnamed")
+            results = [simulate_fn(opt, context) for _ in range(self.iterations)]
+            sim_results[opt_name] = sum(results) / len(results)
+
+        # Pick option with highest average result
+        best_opt_name = max(sim_results, key=sim_results.get)
+        best_opt = next(opt for opt in options if opt.get("name") == best_opt_name)
+        
+        return Decision(
+            outcome=best_opt,
+            explanation=f"Top option is {best_opt_name} based on simulation.",
+            reasoning={"sim_results": sim_results}
+        )
+
+
 class MultiAgentSimulator(Method):
     """
     Multi-Agent Simulation: Simulates outcomes based on the capabilities of multiple subagents.

@@ -411,7 +411,7 @@ class OwlFeatureAnalysis:
         return self._feature_cache.get(key)
 
 
-class OwlMethod:
+class OwlMethod(Method):
     """
     Owl Method for MindOT Decision Engine.
     
@@ -420,6 +420,8 @@ class OwlMethod:
     
     def __init__(
         self,
+        name: str = "owl_evaluation",
+        models: Optional[list[Method]] = None,
         model: Optional[OwlModel] = None,
         features: Optional[OwlFeatureAnalysis] = None
     ):
@@ -427,9 +429,12 @@ class OwlMethod:
         Initialize Owl method.
         
         Args:
+            name: Name of the method (for MindOT compatibility)
+            models: List of models (for MindOT compatibility)
             model: OwlModel instance for evaluation
             features: OwlFeatureAnalysis instance for feature analysis
         """
+        super().__init__(name=name, models=models)
         self.model = model or OwlModel()
         self.features = features or OwlFeatureAnalysis()
         
