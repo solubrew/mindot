@@ -17,25 +17,11 @@ import numpy as np
 # Import from core for Method base class
 from mindot.core import Method, Decision
 
-# Import from actual owl package (tuh venv)
-try:
-    from owl import MicroStash
-    from owl.sources import DataSource
-    from owl.metrologic_integration import OwlMetrics, Metrologic as OwlMetrologic
-    OWL_AVAILABLE = True
-except ImportError as e:
-    OWL_AVAILABLE = False
-    print(f"Owl package not available: {e}")
 
-# Import sklearn directly for fallback
-try:
-    from sklearn.metrics import roc_auc_score, log_loss, accuracy_score
-    from sklearn.decomposition import PCA
-    from sklearn.manifold import TSNE
-    SKLEARN_AVAILABLE = True
-except ImportError:
-    SKLEARN_AVAILABLE = False
-
+from owl import MicroStash
+from owl.sources import DataSource
+from owl.metrologic_integration import OwlMetrics, Metrologic as OwlMetrologic
+OWL_AVAILABLE = True
 
 @dataclass
 class OwlEvaluationResult:
@@ -271,12 +257,12 @@ class OwlFeatureAnalysis:
         Returns:
             OwlFeatureResult with PCA components
         """
-        if not SKLEARN_AVAILABLE:
-            return OwlFeatureResult(
-                pca_components=np.array([]),
-                pca_variance_explained=np.array([]),
-                metadata={"error": "sklearn not available"}
-            )
+        #if not SKLEARN_AVAILABLE:
+        return OwlFeatureResult(
+            pca_components=np.array([]),
+            pca_variance_explained=np.array([]),
+            metadata={"error": "sklearn not available"}
+        )
             
         if n_components is None:
             n_components = min(X.shape)
@@ -319,13 +305,13 @@ class OwlFeatureAnalysis:
         Returns:
             OwlFeatureResult with t-SNE embedding
         """
-        if not SKLEARN_AVAILABLE:
-            return OwlFeatureResult(
-                pca_components=np.array([]),
-                pca_variance_explained=np.array([]),
-                metadata={"error": "sklearn not available"}
-            )
-            
+        #if not SKLEARN_AVAILABLE:
+        return OwlFeatureResult(
+            pca_components=np.array([]),
+            pca_variance_explained=np.array([]),
+            metadata={"error": "sklearn not available"}
+        )
+
         n_samples = X.shape[0]
         perplexity = min(perplexity, n_samples - 1)
         
@@ -645,5 +631,4 @@ __all__ = [
     "OwlFeatureAnalysis",
     "OwlMethod",
     "OWL_AVAILABLE",
-    "SKLEARN_AVAILABLE"
 ]
