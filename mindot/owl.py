@@ -18,7 +18,7 @@ import numpy as np
 from mindot.core import Method, Decision
 
 
-from owl import MicroStash
+from owl.owl import MicroStash
 from owl.sources import DataSource
 from owl.metrologic_integration import OwlMetrics, Metrologic as OwlMetrologic
 OWL_AVAILABLE = True
