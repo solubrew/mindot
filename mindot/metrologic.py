@@ -15,22 +15,12 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-# Import from actual metrologic package (tuh venv)
-try:
-    from metrologic.analytics import evaluation as metrologic_eval
-    from metrologic import analytics
-    METROLOGIC_AVAILABLE = True
-except ImportError as e:
-    METROLOGIC_AVAILABLE = False
-    print(f"Metrologic package not available: {e}")
+from metrologic.analytics import evaluation as metrologic_eval
+from metrologic import analytics
+METROLOGIC_AVAILABLE = True
 
-# Import pandas_ta directly (always available in tuh venv)
-try:
-    import pandas_ta as ta
-    PANDAS_TA_AVAILABLE = True
-except ImportError:
-    PANDAS_TA_AVAILABLE = False
-
+import pandas_ta as ta
+PANDAS_TA_AVAILABLE = True
 
 @dataclass
 class TechnicalIndicatorResult:
@@ -348,6 +338,19 @@ class MetrologicModel:
                 return None
         return None
 
+    def close(self):
+        """Close storage resources."""
+        if hasattr(self, '_stash') and self._stash is not None:
+            try:
+                self._stash.close()
+            except Exception:
+                pass
+            self._stash = None
+
+    def __del__(self):
+        """Ensure resources are released on deletion."""
+        self.close()
+
 
 from mindot.core import Method, Decision
 
@@ -567,6 +570,19 @@ class StatisticalAnalyzer:
                 self._stash.write(f"stats_{key}", json.dumps(data))
             except Exception:
                 pass
+
+    def close(self):
+        """Close storage resources."""
+        if hasattr(self, '_stash') and self._stash is not None:
+            try:
+                self._stash.close()
+            except Exception:
+                pass
+            self._stash = None
+
+    def __del__(self):
+        """Ensure resources are released on deletion."""
+        self.close()
 
 
 # Backwards compatibility

@@ -18,10 +18,19 @@ import numpy as np
 from mindot.core import Method, Decision
 
 
-from micromole.micromole import MicroStash
-from micromole.sources import Source
-from owl.metrologic_integration import OwlMetrics, Metrologic as OwlMetrologic
-OWL_AVAILABLE = True
+try:
+    from sklearn.metrics import accuracy_score, roc_auc_score, log_loss
+    from micromole.micromole import MicroStash
+    from micromole.sources import Source
+    from owl.metrologic_integration import OwlMetrics, Metrologic as OwlMetrologic
+    OWL_AVAILABLE = True
+except ImportError:
+    OWL_AVAILABLE = False
+    # Mock classes/functions if they are used elsewhere to avoid NameErrors
+    accuracy_score = roc_auc_score = log_loss = None
+    MicroStash = None
+    OwlMetrics = None
+    OwlMetrologic = None
 
 @dataclass
 class OwlEvaluationResult:
@@ -127,6 +136,19 @@ class OwlModel:
             self._store_to_micromole("evaluation", result)
             
         return result
+
+    def close(self):
+        """Close storage resources."""
+        if hasattr(self, '_stash') and self._stash is not None:
+            try:
+                self._stash.close()
+            except Exception:
+                pass
+            self._stash = None
+
+    def __del__(self):
+        """Ensure resources are released on deletion."""
+        self.close()
     
     def _calc_auc(self, y_true: np.ndarray, y_pred_proba: np.ndarray) -> float:
         """Calculate AUC score."""
@@ -395,6 +417,19 @@ class OwlFeatureAnalysis:
     def get_cached(self, key: str) -> Optional[OwlFeatureResult]:
         """Retrieve cached feature analysis."""
         return self._feature_cache.get(key)
+
+    def close(self):
+        """Close storage resources."""
+        if hasattr(self, '_stash') and self._stash is not None:
+            try:
+                self._stash.close()
+            except Exception:
+                pass
+            self._stash = None
+
+    def __del__(self):
+        """Ensure resources are released on deletion."""
+        self.close()
 
 
 class OwlMethod(Method):

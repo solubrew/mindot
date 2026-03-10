@@ -509,6 +509,28 @@ class EnsembleDecisionMethod(Method):
         """Clear voting history."""
         self._history = []
 
+    def close(self):
+        """Close storage resources."""
+        # Close component methods if they have close methods
+        for component in [self.owl, self.metrologic, self.advanced]:
+            if hasattr(component, 'close'):
+                try:
+                    component.close()
+                except Exception:
+                    pass
+        
+        # Close self stash
+        if hasattr(self, '_stash') and self._stash is not None:
+            try:
+                self._stash.close()
+            except Exception:
+                pass
+            self._stash = None
+
+    def __del__(self):
+        """Ensure resources are released on deletion."""
+        self.close()
+
 
 class DecisionAnalyzer:
     """
