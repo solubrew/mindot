@@ -1,7 +1,7 @@
 agent: orin
 analysis:
   counts:
-    directories: 7
+    directories: 8
     file_sizes:
       mindot/__init__.py: 1014
       mindot/ab_test.py: 1038
@@ -27,18 +27,22 @@ analysis:
       mindot/stakeholder.py: 1305
       mindot/trees.py: 1813
       test_integration.py: 1712
+      test_mindot/test_bayesian.py: 1437
       test_mindot/test_core.py: 1170
       test_mindot/test_features.py: 4001
       test_mindot/test_integration.py: 2396
+      test_mindot/test_mcda.py: 1672
     files_by_type:
       (no extension): 4
       .TAG: 1
       .iml: 1
       .ini: 1
-      .md: 2
-      .py: 27
+      .md: 5
+      .py: 29
       .toml: 1
       .xml: 5
+      .yaml: 1
+      .yml: 1
     per_file:
       mindot/__init__.py:
         class_count: 0
@@ -184,6 +188,12 @@ analysis:
         function_count: 0
         import_count: 2
         word_count: 180
+      test_mindot/test_bayesian.py:
+        class_count: 2
+        file_size: 1437
+        function_count: 0
+        import_count: 2
+        word_count: 135
       test_mindot/test_core.py:
         class_count: 0
         file_size: 1170
@@ -202,6 +212,12 @@ analysis:
         function_count: 2
         import_count: 9
         word_count: 241
+      test_mindot/test_mcda.py:
+        class_count: 2
+        file_size: 1672
+        function_count: 0
+        import_count: 2
+        word_count: 158
 audit_date: '1773523749.001575'
 dimensions:
   agent_awareness:
@@ -246,11 +262,16 @@ dimensions:
     status: fail
   cli_documentation:
     details:
-      exists: false
-      score: 0
-      status: fail
-    score: 0
-    status: fail
+      exists: true
+      score: 66
+      sections_found:
+      - Usage
+      - Examples
+      sections_missing:
+      - Arguments
+      status: partial
+    score: 66
+    status: partial
   code_quality_pylint:
     details:
       issues: []
@@ -267,7 +288,7 @@ dimensions:
     status: fail
   dependency_strategy:
     details:
-      external_imports: 129
+      external_imports: 131
       info: 'Hint: 64 GitVein projects available but not used: PyQt5Pandas, apig,
         asolutionfor, axn, basicbot...'
       internal_import_details:
@@ -304,10 +325,10 @@ dimensions:
       internal_imports: 20
       internal_projects_used:
       - mindot
-      leverage_score: 13.42
+      leverage_score: 13.25
       score: 100
       status: pass
-      total_imports: 149
+      total_imports: 151
     score: 100
     status: pass
   documentation:
@@ -355,7 +376,7 @@ dimensions:
     status: partial
   git_workflow:
     details:
-      branch: gamma
+      branch: orin-ws
       has_commits: true
       is_git_repo: true
       score: 100
@@ -444,18 +465,15 @@ dimensions:
     status: fail
   mkdocs_mkdocstrings:
     details:
-      docs_directory: false
-      has_index_md: false
-      has_mkdocstrings: false
-      issues:
-      - fix: 'Set up MkDocs with mkdocstrings: create mkdocs.yml and docs/index.md'
-        rule: No MkDocs documentation setup found
-        severity: high
-      mkdocs_config: null
-      score: 0
-      status: fail
-    score: 0
-    status: fail
+      docs_directory: true
+      has_index_md: true
+      has_mkdocstrings: true
+      issues: []
+      mkdocs_config: mkdocs.yml
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   module_cli_coverage:
     details:
       cli_commands: []
@@ -467,7 +485,7 @@ dimensions:
         fix_guidance: 'Add CLI commands for: ab_test, advanced, bayesian, core, glain,
           integration, learning, mcda, methods, metrologic, models, owl, rules, senbot,
           simulation, stakeholder, trees. Map each module to a CLI command in cli.py
-          using subparsers.add_parser(''mcda'').'
+          using subparsers.add_parser(''senbot'').'
         what_it_tests: Whether each Python module in the package has a matching CLI
           command entry point
         why_partial_or_fail: 'Modules missing CLI commands: ab_test, advanced, bayesian,
@@ -482,21 +500,21 @@ dimensions:
         rule: No CLI commands found for modules
         severity: critical
         uncovered_modules:
+        - senbot
+        - methods
+        - rules
+        - integration
         - mcda
+        - simulation
+        - core
         - stakeholder
         - metrologic
-        - advanced
-        - methods
-        - bayesian
-        - simulation
-        - owl
         - ab_test
-        - rules
         - models
-        - core
-        - senbot
-        - integration
+        - owl
+        - advanced
         - glain
+        - bayesian
         - learning
         - trees
       module_list:
@@ -577,23 +595,25 @@ dimensions:
     details:
       missing_dirs:
       - tests
-      - docs
-      missing_files:
-      - CLI.md
+      missing_files: []
       present_dirs:
+      - docs
       - test_mindot
       - mindot
       present_files:
+      - CLI.md
       - test_integration.py
       - pyproject.toml
       - STATE.md
       - pytest.ini
       - README.md
+      - mkdocs.yml
       - LICENSE
-      score: 55
-      status: partial
-    score: 55
-    status: partial
+      - PROJECT_TRACKER.yaml
+      score: 85
+      status: pass
+    score: 85
+    status: pass
   testing:
     details:
       score: 0
@@ -620,14 +640,14 @@ dimensions:
   type_annotations:
     details:
       annotated_functions: 114
-      annotation_percentage: 53.8
+      annotation_percentage: 50.7
       issues:
       - fix: Add type hints to function signatures and return types
-        rule: 'Type annotation coverage: 53.8%'
+        rule: 'Type annotation coverage: 50.7%'
         severity: medium
       score: 60
       status: partial
-      total_functions: 212
+      total_functions: 225
     score: 60
     status: partial
   type_check_pyright:
@@ -642,19 +662,19 @@ dimensions:
       issues: []
       score: 100
       status: pass
-      total_functions: 207
+      total_functions: 220
       wrapper_count: 0
     score: 100
     status: pass
-overall_score: 62.57
+overall_score: 66.39
 project: mindot
 summary:
-  failing: 10
+  failing: 8
   gitvein_projects_available: 65
-  passing: 12
+  passing: 14
   total_dimensions: 32
 versions:
-  project: b78369a
-  project_status: clean
-  project_uncommitted_changes: 0
+  project: b71a2d3
+  project_status: dirty
+  project_uncommitted_changes: 1
   sasquatch: unknown
