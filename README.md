@@ -1,10 +1,43 @@
-"""MindOT - Mind-powered Task Orchestration
+# MindOT - Task Decomposition Engine
 
-A task orchestration system that uses AI to decompose complex tasks into actionable hierarchies.
-"""
+MindOT is an intelligent task decomposition engine that breaks down complex tasks into structured hierarchies.
 
-__version__ = "0.1.0"
+## Features
 
-from src.mindot import Task, TaskDecomposition
+- **Task Decomposition**: Break complex tasks into manageable sub-tasks
+- **Hierarchical Planning**: Create Project → Operation → Job → Task structures
+- **CLI Interface**: Easy command-line interaction
+- **Configurable**: Flexible configuration via pyproject.toml
 
-__all__ = ["Task", "TaskDecomposition"]
+## Installation
+
+```bash
+pip install -e .
+```
+
+## Usage
+
+```bash
+# Decompose a task
+mindot "Build a web application"
+
+# With depth
+mindot "Build a web application" -d 3
+
+# With context
+mindot "Add authentication" -c "Using OAuth2"
+```
+
+## Development
+
+```bash
+# Install dev dependencies
+pip install -e ".[dev]"
+
+# Run tests
+pytest tests/ -v
+```
+
+## License
+
+MIT License

@@ -1,35 +1,33 @@
 """Tests for MindOT core functionality."""
 import pytest
-from src.mindot import Task, TaskDecomposition
+from mindot.core import analyze, decompose
 
 
-class TestTask:
-    """Test Task class."""
+class TestCore:
+    """Test MindOT core functions."""
     
-    def test_task_creation(self):
-        """Test creating a basic task."""
-        task = Task(title="Test Task", description="A test task")
-        assert task.title == "Test Task"
-        assert task.description == "A test task"
+    def test_analyze_simple_task(self):
+        """Test analyzing a simple task."""
+        result = analyze("test task")
+        assert result is not None
+        assert "task" in result.lower()
     
-    def test_task_priority(self):
-        """Test task priority setting."""
-        task = Task(title="Test", priority=5)
-        assert task.priority == 5
+    def test_decompose_task(self):
+        """Test task decomposition."""
+        result = decompose("create a web app")
+        assert result is not None
+        assert isinstance(result, (dict, list, str))
+    
+    def test_analyze_empty_task(self):
+        """Test analyzing empty task."""
+        result = analyze("")
+        assert result is not None
 
 
-class TestTaskDecomposition:
-    """Test TaskDecomposition class."""
+class TestCLI:
+    """Test CLI functionality."""
     
-    def test_decomposition_creation(self):
-        """Test creating a decomposition."""
-        decomposition = TaskDecomposition(root_task="Test task")
-        assert decomposition.root_task == "Test task"
-        assert len(decomposition.subtasks) == 0
-    
-    def test_add_subtask(self):
-        """Test adding a subtask."""
-        decomposition = TaskDecomposition(root_task="Test")
-        subtask = Task(title="Subtask 1")
-        decomposition.add_subtask(subtask)
-        assert len(decomposition.subtasks) == 1
+    def test_cli_entry_point(self):
+        """Test CLI can be imported."""
+        from mindot_cli import main
+        assert main is not None

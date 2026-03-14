@@ -1,0 +1,19 @@
+# MindOT Configuration
+
+# Logging configuration
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: mindot.log
+
+# MindOT behavior
+mindot:
+  max_depth: 10
+  default_branch: gamma
+  auto_save: true
+  
+# Analysis settings
+analysis:
+  check_dependencies: true
+  validate_structure: true
+  require_tests: false

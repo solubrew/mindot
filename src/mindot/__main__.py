@@ -1,5 +1,6 @@
-"""MindOT CLI entry point - allows: python -m mindot"""
-from .cli import main
+"""MindOT package entry point."""
 
-if __name__ == '__main__':
+from mindot.cli import main
+
+if __name__ == "__main__":
     main()

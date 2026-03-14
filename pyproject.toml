@@ -1,32 +1,75 @@
-# MindOT Configuration
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mindot"
+version = "0.1.0"
+description = "Mind-powered Task Decomposition Engine"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "MindOT Team"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "black>=23.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+mindot = "mindot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.black]
+line-length = 100
+target-version = ['py310']
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
 
 [tool.mindot]
-# Minimum priority threshold (1-5)
-min_priority = 1
-
-# Maximum depth for task decomposition
 max_depth = 5
-
-# Enable auto-save of decomposition results
-auto_save = true
-
-# Output format: json, yaml, markdown
-output_format = "yaml"
-
-# Knowledge base path
-kb_path = "~/.mindot/knowledge"
+max_iterations = 10
+verbose = true
+persist_tasks = true
+storage_path = ".mindot/tasks"
 
 [tool.mindot.logging]
 level = "INFO"
 format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-file = "~/.mindot/logs/mindot.log"
+file = ".mindot/logs/mindot.log"
 
-[tool.mindot.evaluation]
-# Enable feasibility scoring
-feasibility_enabled = true
+[tool.mindot.timeout]
+task_decomposition = 30
+evaluation = 60
 
-# Enable priority scoring
-priority_enabled = true
-
-# Confidence threshold for auto-acceptance
-confidence_threshold = 0.8
+[tool.mindot.features]
+auto_save = true
+parallel_decomposition = false

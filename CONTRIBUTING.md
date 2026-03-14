@@ -2,49 +2,35 @@
 
 Thank you for considering contributing to MindOT!
 
-## Development Process
+## Development Setup
 
-1. **Clone the repository**
-   ```bash
-   git clone -b gamma /mnt/overse/SBST01/vein/GitVein/mindot.git
-   cd mindot
-   ```
+```bash
+git clone -b gamma /mnt/overse/SBST01/vein/GitVein/mindot.git
+cd mindot
+pip install -e .
+pip install pytest
+```
 
-2. **Create a feature branch**
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
+## Running Tests
 
-3. **Make your changes**
-   - Write code
-   - Add tests
-   - Update documentation
-
-4. **Run tests**
-   ```bash
-   pytest tests/ -v
-   ```
-
-5. **Commit and push**
-   ```bash
-   git add .
-   git commit -m "Add your feature"
-   git push origin feature/your-feature-name
-   ```
-
-6. **Create a pull request** to gamma branch
+```bash
+pytest tests/ -v
+```
 
 ## Code Style
 
 - Follow PEP 8
-- Use type hints
-- Write docstrings for all public functions
+- Use type hints where possible
+- Write tests for new features
 
-## Testing
+## Submitting Changes
 
-- All new code must include tests
-- Run `pytest tests/` before submitting
+1. Create a feature branch from `gamma`
+2. Make your changes
+3. Add tests
+4. Push to GitVein and create a PR
 
-## Questions?
+## Commit Messages
 
-Open an issue for questions about contributing.
+- Use clear, descriptive commit messages
+- Start with verb: Add, Fix, Update, Remove
