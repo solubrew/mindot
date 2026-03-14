@@ -1,0 +1,660 @@
+agent: orin
+analysis:
+  counts:
+    directories: 7
+    file_sizes:
+      mindot/__init__.py: 1014
+      mindot/ab_test.py: 1038
+      mindot/advanced.py: 22584
+      mindot/bayesian.py: 1831
+      mindot/core.py: 3482
+      mindot/glain.py: 2152
+      mindot/integration/__init__.py: 881
+      mindot/integration/advanced.py: 18663
+      mindot/integration/glain.py: 2099
+      mindot/integration/metrologic.py: 19525
+      mindot/integration/owl.py: 14936
+      mindot/integration/senbot.py: 2922
+      mindot/learning.py: 1456
+      mindot/mcda.py: 4679
+      mindot/methods.py: 710
+      mindot/metrologic.py: 18839
+      mindot/models.py: 418
+      mindot/owl.py: 22864
+      mindot/rules.py: 1251
+      mindot/senbot.py: 11839
+      mindot/simulation.py: 4400
+      mindot/stakeholder.py: 1305
+      mindot/trees.py: 1813
+      test_integration.py: 1712
+      test_mindot/test_core.py: 1170
+      test_mindot/test_features.py: 4001
+      test_mindot/test_integration.py: 2396
+    files_by_type:
+      (no extension): 4
+      .TAG: 1
+      .iml: 1
+      .ini: 1
+      .md: 2
+      .py: 27
+      .toml: 1
+      .xml: 5
+    per_file:
+      mindot/__init__.py:
+        class_count: 0
+        file_size: 1014
+        function_count: 0
+        import_count: 6
+        word_count: 82
+      mindot/ab_test.py:
+        class_count: 1
+        file_size: 1038
+        function_count: 0
+        import_count: 3
+        word_count: 106
+      mindot/advanced.py:
+        class_count: 6
+        file_size: 22584
+        function_count: 0
+        import_count: 8
+        word_count: 1847
+      mindot/bayesian.py:
+        class_count: 1
+        file_size: 1831
+        function_count: 0
+        import_count: 2
+        word_count: 163
+      mindot/core.py:
+        class_count: 4
+        file_size: 3482
+        function_count: 0
+        import_count: 2
+        word_count: 327
+      mindot/glain.py:
+        class_count: 1
+        file_size: 2152
+        function_count: 0
+        import_count: 2
+        word_count: 213
+      mindot/integration/__init__.py:
+        class_count: 0
+        file_size: 881
+        function_count: 0
+        import_count: 5
+        word_count: 57
+      mindot/integration/advanced.py:
+        class_count: 3
+        file_size: 18663
+        function_count: 3
+        import_count: 3
+        word_count: 1857
+      mindot/integration/glain.py:
+        class_count: 1
+        file_size: 2099
+        function_count: 0
+        import_count: 2
+        word_count: 205
+      mindot/integration/metrologic.py:
+        class_count: 3
+        file_size: 19525
+        function_count: 3
+        import_count: 4
+        word_count: 2068
+      mindot/integration/owl.py:
+        class_count: 3
+        file_size: 14936
+        function_count: 2
+        import_count: 3
+        word_count: 1476
+      mindot/integration/senbot.py:
+        class_count: 1
+        file_size: 2922
+        function_count: 0
+        import_count: 3
+        word_count: 273
+      mindot/learning.py:
+        class_count: 1
+        file_size: 1456
+        function_count: 0
+        import_count: 2
+        word_count: 134
+      mindot/mcda.py:
+        class_count: 1
+        file_size: 4679
+        function_count: 0
+        import_count: 3
+        word_count: 463
+      mindot/methods.py:
+        class_count: 1
+        file_size: 710
+        function_count: 0
+        import_count: 2
+        word_count: 83
+      mindot/metrologic.py:
+        class_count: 5
+        file_size: 18839
+        function_count: 0
+        import_count: 8
+        word_count: 1612
+      mindot/models.py:
+        class_count: 1
+        file_size: 418
+        function_count: 0
+        import_count: 2
+        word_count: 46
+      mindot/owl.py:
+        class_count: 5
+        file_size: 22864
+        function_count: 0
+        import_count: 4
+        word_count: 1880
+      mindot/rules.py:
+        class_count: 1
+        file_size: 1251
+        function_count: 0
+        import_count: 2
+        word_count: 118
+      mindot/senbot.py:
+        class_count: 1
+        file_size: 11839
+        function_count: 0
+        import_count: 8
+        word_count: 940
+      mindot/simulation.py:
+        class_count: 2
+        file_size: 4400
+        function_count: 0
+        import_count: 3
+        word_count: 377
+      mindot/stakeholder.py:
+        class_count: 1
+        file_size: 1305
+        function_count: 0
+        import_count: 2
+        word_count: 104
+      mindot/trees.py:
+        class_count: 2
+        file_size: 1813
+        function_count: 0
+        import_count: 2
+        word_count: 183
+      test_integration.py:
+        class_count: 0
+        file_size: 1712
+        function_count: 0
+        import_count: 2
+        word_count: 180
+      test_mindot/test_core.py:
+        class_count: 0
+        file_size: 1170
+        function_count: 2
+        import_count: 4
+        word_count: 105
+      test_mindot/test_features.py:
+        class_count: 0
+        file_size: 4001
+        function_count: 8
+        import_count: 9
+        word_count: 394
+      test_mindot/test_integration.py:
+        class_count: 1
+        file_size: 2396
+        function_count: 2
+        import_count: 9
+        word_count: 241
+audit_date: '1773523749.001575'
+dimensions:
+  agent_awareness:
+    details:
+      issues:
+      - No CLI file found
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  changelog_tracking:
+    details:
+      issues:
+      - fix: Create CHANGES.md
+        rule: CHANGES.md not found
+        severity: high
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  ci_cd_config:
+    details:
+      ci_cd_found: []
+      issues:
+      - fix: Add CI/CD configuration (GitHub Actions, GitLab CI, etc.)
+        rule: No CI/CD configuration found
+        severity: high
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  ci_cd_documentation:
+    details:
+      ci_cd_docs_found: []
+      issues:
+      - fix: Create CONTRIBUTING.md or docs/ci-cd.md with CI/CD pipeline documentation
+        rule: No CI/CD documentation found
+        severity: high
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  cli_documentation:
+    details:
+      exists: false
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  code_quality_pylint:
+    details:
+      issues: []
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  configuration:
+    details:
+      config_exists: false
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  dependency_strategy:
+    details:
+      external_imports: 129
+      info: 'Hint: 64 GitVein projects available but not used: PyQt5Pandas, apig,
+        asolutionfor, axn, basicbot...'
+      internal_import_details:
+      - file: mindot/metrologic.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/metrologic.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/senbot.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/senbot.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/senbot.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/senbot.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/senbot.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/senbot.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/senbot.py
+        module: mindot.core
+        project: mindot
+      - file: mindot/senbot.py
+        module: mindot.core
+        project: mindot
+      internal_imports: 20
+      internal_projects_used:
+      - mindot
+      leverage_score: 13.42
+      score: 100
+      status: pass
+      total_imports: 149
+    score: 100
+    status: pass
+  documentation:
+    details:
+      missing:
+      - CHANGES.md
+      - CONTRIBUTING.md
+      present:
+      - README.md
+      - STATE.md
+      score: 50
+      status: partial
+    score: 50
+    status: partial
+  duplicate_files:
+    details:
+      duplicate_count: 0
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  error_handling:
+    details:
+      bare_excepts: 10
+      generic_excepts: 18
+      issues:
+      - fix: Replace bare except with specific exception types
+        rule: 'Bare excepts found: 10'
+        severity: high
+      - fix: Use specific exception types instead of Exception
+        rule: 'Generic Exception excepts found: 18'
+        severity: medium
+      proper_try_except: 5
+      score: 20
+      status: partial
+    score: 20
+    status: partial
+  file_sizes:
+    details:
+      large_file_count: 0
+      score: 75
+      small_file_count: 2
+      status: partial
+    score: 75
+    status: partial
+  git_workflow:
+    details:
+      branch: gamma
+      has_commits: true
+      is_git_repo: true
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  import_organization:
+    details:
+      has_isort_config: false
+      issues:
+      - fix: Add isort configuration to pyproject.toml or .isort.cfg
+        rule: No isort configuration found
+        severity: low
+      potential_misordered: 0
+      score: 75
+      status: partial
+    score: 75
+    status: partial
+  kiss_dry:
+    details:
+      duplicate_warnings: 0
+      magic_numbers_found: 0
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  lambda_antipattern:
+    details:
+      antipattern_count: 0
+      issues: []
+      score: 100
+      status: pass
+      total_lambdas: 16
+    score: 100
+    status: pass
+  license_dependencies:
+    details:
+      issues:
+      - fix: Replace with MIT-licensed alternatives
+        packages:
+        - Babel (BSD License)
+        - Flask (BSD-3-Clause)
+        - GitPython (BSD-3-Clause)
+        - ImageIO (BSD-2-Clause)
+        - Jinja2 (BSD License)
+        rule: 'Non-MIT licenses: 315/595'
+        severity: high
+      - fix: Verify license manually or remove dependency
+        packages:
+        - PyAudio
+        - apturl
+        - command-not-found
+        - cupshelpers
+        - distro-info
+        rule: 'Unknown licenses: 16/595'
+        severity: high
+      mit_percentage: 44.4
+      score: 25
+      status: partial
+      tools_available:
+      - pip-licenses
+      tools_checked:
+      - fossa
+      - safety
+      - pip-licenses
+      - dependency-check
+    score: 25
+    status: partial
+  licenses:
+    details:
+      issues: []
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  logging:
+    details:
+      print_files:
+      - test_integration.py
+      print_statements: 12
+      score: 0
+      status: fail
+      uses_logging: false
+      uses_logma: false
+    score: 0
+    status: fail
+  mkdocs_mkdocstrings:
+    details:
+      docs_directory: false
+      has_index_md: false
+      has_mkdocstrings: false
+      issues:
+      - fix: 'Set up MkDocs with mkdocstrings: create mkdocs.yml and docs/index.md'
+        rule: No MkDocs documentation setup found
+        severity: high
+      mkdocs_config: null
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  module_cli_coverage:
+    details:
+      cli_commands: []
+      context:
+        actual: 0/17 modules have CLI commands (0%)
+        description: Ensures every module has a corresponding CLI command for accessibility
+        dimension: module_cli_coverage
+        expected: All modules should have CLI commands (100% coverage at 80% threshold)
+        fix_guidance: 'Add CLI commands for: ab_test, advanced, bayesian, core, glain,
+          integration, learning, mcda, methods, metrologic, models, owl, rules, senbot,
+          simulation, stakeholder, trees. Map each module to a CLI command in cli.py
+          using subparsers.add_parser(''mcda'').'
+        what_it_tests: Whether each Python module in the package has a matching CLI
+          command entry point
+        why_partial_or_fail: 'Modules missing CLI commands: ab_test, advanced, bayesian,
+          core, glain, integration, learning, mcda, methods, metrologic, models, owl,
+          rules, senbot, simulation, stakeholder, trees. Available CLI commands found:
+          none. Each module should have either: (1) a matching @cli.command()/@app.command()
+          decorator, (2) a subparsers.add_parser() call matching the module name,
+          or (3) a cmd_XXX function in cli.py that maps to the module.'
+      covered_modules: 0
+      issues:
+      - fix: Add CLI commands for each module
+        rule: No CLI commands found for modules
+        severity: critical
+        uncovered_modules:
+        - mcda
+        - stakeholder
+        - metrologic
+        - advanced
+        - methods
+        - bayesian
+        - simulation
+        - owl
+        - ab_test
+        - rules
+        - models
+        - core
+        - senbot
+        - integration
+        - glain
+        - learning
+        - trees
+      module_list:
+      - ab_test
+      - advanced
+      - bayesian
+      - core
+      - glain
+      - integration
+      - learning
+      - mcda
+      - methods
+      - metrologic
+      - models
+      - owl
+      - rules
+      - senbot
+      - simulation
+      - stakeholder
+      - trees
+      score: 0
+      status: fail
+      total_modules: 17
+      uncovered_modules: 17
+    score: 0
+    status: fail
+  pii_secrets:
+    details:
+      files_with_secrets: 0
+      findings: []
+      score: 100
+      secrets_found: 0
+      status: pass
+    score: 100
+    status: pass
+  readme_quality:
+    details:
+      issues:
+      - fix: 'Add sections: installation'
+        rule: 'Missing sections: installation'
+        severity: medium
+      score: 60
+      sections_found:
+      - usage
+      - features
+      sections_required:
+      - installation
+      - usage
+      - features
+      status: partial
+      word_count: 278
+    score: 60
+    status: partial
+  security_bandit:
+    details:
+      details:
+        files_scanned: 23
+        high: 0
+        low: 38
+        medium: 0
+        total: 38
+      issues:
+      - fix: Review low severity security issues
+        rule: 'Bandit LOW severity issues: 38'
+        severity: medium
+      score: 14
+      status: partial
+    score: 14
+    status: partial
+  security_ruff:
+    details:
+      issues: []
+      score: 75
+      status: partial
+    score: 75
+    status: partial
+  structure:
+    details:
+      missing_dirs:
+      - tests
+      - docs
+      missing_files:
+      - CLI.md
+      present_dirs:
+      - test_mindot
+      - mindot
+      present_files:
+      - test_integration.py
+      - pyproject.toml
+      - STATE.md
+      - pytest.ini
+      - README.md
+      - LICENSE
+      score: 55
+      status: partial
+    score: 55
+    status: partial
+  testing:
+    details:
+      score: 0
+      status: fail
+      test_dir_exists: false
+    score: 0
+    status: fail
+  todo_tracking:
+    details:
+      issues: []
+      score: 100
+      status: pass
+      todo_count: 0
+    score: 100
+    status: pass
+  try_except_imports:
+    details:
+      issues: []
+      score: 100
+      status: pass
+      violation_count: 0
+    score: 100
+    status: pass
+  type_annotations:
+    details:
+      annotated_functions: 114
+      annotation_percentage: 53.8
+      issues:
+      - fix: Add type hints to function signatures and return types
+        rule: 'Type annotation coverage: 53.8%'
+        severity: medium
+      score: 60
+      status: partial
+      total_functions: 212
+    score: 60
+    status: partial
+  type_check_pyright:
+    details:
+      issues: []
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  wrapper_antipattern:
+    details:
+      issues: []
+      score: 100
+      status: pass
+      total_functions: 207
+      wrapper_count: 0
+    score: 100
+    status: pass
+overall_score: 62.57
+project: mindot
+summary:
+  failing: 10
+  gitvein_projects_available: 65
+  passing: 12
+  total_dimensions: 32
+versions:
+  project: b78369a
+  project_status: clean
+  project_uncommitted_changes: 0
+  sasquatch: unknown
