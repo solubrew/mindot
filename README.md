@@ -1,28 +1,10 @@
-# MindOT - Mind Operating Technology
+"""MindOT - Mind-powered Task Orchestration
 
-MindOT is a decision engine for complex trade-offs and task prioritization.
+A task orchestration system that uses AI to decompose complex tasks into actionable hierarchies.
+"""
 
-## Installation
+__version__ = "0.1.0"
 
-```bash
-pip install mindot
-```
+from src.mindot import Task, TaskDecomposition
 
-## Usage
-
-```python
-from mindot import decompose
-
-# Decompose a complex task
-result = decompose(task="Build a house", depth=3)
-```
-
-## CLI
-
-```bash
-mindot decompose "Build a house" --depth 3
-```
-
-## License
-
-MIT
+__all__ = ["Task", "TaskDecomposition"]

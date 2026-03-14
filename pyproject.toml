@@ -1,22 +1,32 @@
 # MindOT Configuration
 
 [tool.mindot]
-# Decomposition settings
-default_depth = 3
-max_depth = 10
+# Minimum priority threshold (1-5)
+min_priority = 1
 
-# Task prioritization
-enable_feasibility = true
-enable_priority = true
+# Maximum depth for task decomposition
+max_depth = 5
 
-# Logging
-log_level = "INFO"
-log_file = "mindot.log"
+# Enable auto-save of decomposition results
+auto_save = true
 
-# Agent awareness
-agent_name = "senbot"
-agent_workspace = "/home/solubrew/.orin/workspace"
-
-# Output settings
+# Output format: json, yaml, markdown
 output_format = "yaml"
-save_to_glain = true
+
+# Knowledge base path
+kb_path = "~/.mindot/knowledge"
+
+[tool.mindot.logging]
+level = "INFO"
+format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+file = "~/.mindot/logs/mindot.log"
+
+[tool.mindot.evaluation]
+# Enable feasibility scoring
+feasibility_enabled = true
+
+# Enable priority scoring
+priority_enabled = true
+
+# Confidence threshold for auto-acceptance
+confidence_threshold = 0.8
