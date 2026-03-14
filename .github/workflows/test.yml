@@ -20,13 +20,12 @@ jobs:
     
     - name: Install dependencies
       run: |
+        pip install pytest
         pip install -e .
-        pip install pytest pytest-cov
     
     - name: Run tests
-      run: pytest tests/ -v --cov=src --cov-report=xml
+      run: |
+        pytest tests/ -v
     
     - name: Upload coverage
       uses: codecov/codecov-action@v4
-      with:
-        file: ./coverage.xml

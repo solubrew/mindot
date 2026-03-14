@@ -1,33 +1,22 @@
-[build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
-
-[project]
-name = "mindot"
-version = "0.1.0"
-description = "Mind-powered Task Decomposition"
-readme = "README.md"
-requires-python = ">=3.10"
-dependencies = [
-    "pyyaml",
-]
-
-[project.scripts]
-mindot = "mindot.cli:main"
+# MindOT Configuration
 
 [tool.mindot]
-version = "0.1.0"
-log_level = "INFO"
-
-[tool.mindot.decomposition]
+# Decomposition settings
 default_depth = 3
-max_depth = 5
+max_depth = 10
 
-[tool.mindot.evaluation]
-feasibility_weight = 0.4
-priority_weight = 0.3
-effort_weight = 0.3
+# Task prioritization
+enable_feasibility = true
+enable_priority = true
 
-[tool.mindot.output]
-format = "yaml"
+# Logging
+log_level = "INFO"
+log_file = "mindot.log"
+
+# Agent awareness
+agent_name = "senbot"
+agent_workspace = "/home/solubrew/.orin/workspace"
+
+# Output settings
+output_format = "yaml"
 save_to_glain = true

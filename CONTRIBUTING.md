@@ -1,25 +1,27 @@
 # Contributing to MindOT
 
-Thank you for your interest in contributing!
+Thank you for considering contributing to MindOT!
+
+## How to Contribute
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ## Development Setup
 
 ```bash
-# Clone the repository
-git clone https://github.com/mindot/mindot.git
+# Clone your fork
+git clone -b gamma https://github.com/yourusername/mindot.git
 cd mindot
 
 # Install in development mode
 pip install -e .
 
-# Install dev dependencies
-pip install pytest pytest-cov
-```
-
-## Running Tests
-
-```bash
-pytest tests/ -v
+# Run tests
+pytest tests/
 ```
 
 ## Code Style
@@ -28,14 +30,10 @@ pytest tests/ -v
 - Use type hints where possible
 - Write tests for new features
 
-## Submitting Changes
+## Reporting Bugs
 
-1. Create a feature branch
-2. Make your changes
-3. Run tests
-4. Push to your fork and submit a PR
-
-## Commit Messages
-
-- Use clear, descriptive commit messages
-- Reference issues where applicable
+Use GitHub Issues to report bugs. Include:
+- Description of the issue
+- Steps to reproduce
+- Expected behavior
+- Actual behavior
