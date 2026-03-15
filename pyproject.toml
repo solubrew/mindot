@@ -38,8 +38,16 @@ dev = [
 mindot = "mindot.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["mindot"]
-
+where = ["."]
+include = ["mindot", "mindot.*"]
+exclude = [
+    "test*",
+    "tests*",
+    "docs*",
+    "examples*",
+    "scripts*",
+    "tools*",
+]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
