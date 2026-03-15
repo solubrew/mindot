@@ -17,20 +17,11 @@ import numpy as np
 # Import from core for Method base class
 from mindot.core import Method, Decision
 
-
-try:
-    from sklearn.metrics import accuracy_score, roc_auc_score, log_loss
-    from micromole.micromole import MicroStash
-    from micromole.sources import Source
-    from owl.metrologic_integration import OwlMetrics, Metrologic as OwlMetrologic
-    OWL_AVAILABLE = True
-except ImportError:
-    OWL_AVAILABLE = False
-    # Mock classes/functions if they are used elsewhere to avoid NameErrors
-    accuracy_score = roc_auc_score = log_loss = None
-    MicroStash = None
-    OwlMetrics = None
-    OwlMetrologic = None
+from sklearn.metrics import accuracy_score, roc_auc_score, log_loss
+from micromole.micromole import MicroStash
+from micromole.sources import Source
+from owl.metrologic_integration import OwlMetrics, Metrologic as OwlMetrologic
+OWL_AVAILABLE = True
 
 @dataclass
 class OwlEvaluationResult:
