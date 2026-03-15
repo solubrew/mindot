@@ -52,6 +52,78 @@ tree.train(X, y)
 prediction = tree.predict(new_data)
 ```
 
+## Arguments
+
+### Global Options
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `--log-level` | str | INFO | Logging level (DEBUG, INFO, WARNING, ERROR) |
+| `-h, --help` | - | - | Show help message |
+
+### Subcommands
+
+#### decompose
+
+Decompose a task into subtasks.
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `task` | str | - | The task to decompose (required) |
+| `--depth` | int | 3 | Depth of decomposition |
+
+#### ab_test
+
+Run A/B test analysis.
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `--variant-a` | str | A | Variant A name |
+| `--variant-b` | str | B | Variant B name |
+
+#### bayesian
+
+Run Bayesian inference.
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `--samples` | int | 1000 | Number of samples |
+
+#### mcda
+
+Multi-criteria decision analysis.
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `--criteria` | int | 3 | Number of criteria |
+
+#### simulation
+
+Simulation module.
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `--steps` | int | 100 | Number of simulation steps |
+
+### Examples
+
+```bash
+# Decompose a task
+mindot decompose "build a website" --depth 4
+
+# Run A/B test
+mindot ab_test --variant-a control --variant-b treatment
+
+# Bayesian inference
+mindot bayesian --samples 5000
+
+# MCDA analysis
+mindot mcda --criteria 5
+
+# Run simulation
+mindot simulation --steps 1000
+```
+
 ## Testing
 
 ```bash

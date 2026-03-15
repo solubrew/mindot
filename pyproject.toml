@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mindot"
 version = "0.1.0"
-description = "Mind-powered Task Decomposition Engine"
+description = "MindOT - Task Decomposition Engine"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
-    {name = "MindOT Team"}
+    {name = "Solubrew", email = "solubrew@example.com"}
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -23,15 +23,13 @@ classifiers = [
 ]
 
 dependencies = [
-    "pyyaml>=6.0",
+    "pyyaml",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0",
-    "pytest-cov>=4.0",
-    "black>=23.0",
-    "ruff>=0.1.0",
+    "pytest",
+    "pytest-cov",
 ]
 
 [project.scripts]
@@ -40,36 +38,15 @@ mindot = "mindot.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.mindot]
+project_name = "mindot"
+version = "0.1.0"
+max_depth = 5
+enable_logging = true
+target_score = 95
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-
-[tool.black]
-line-length = 100
-target-version = ['py310']
-
-[tool.ruff]
-line-length = 100
-target-version = "py310"
-
-[tool.mindot]
-max_depth = 5
-max_iterations = 10
-verbose = true
-persist_tasks = true
-storage_path = ".mindot/tasks"
-
-[tool.mindot.logging]
-level = "INFO"
-format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-file = ".mindot/logs/mindot.log"
-
-[tool.mindot.timeout]
-task_decomposition = 30
-evaluation = 60
-
-[tool.mindot.features]
-auto_save = true
-parallel_decomposition = false

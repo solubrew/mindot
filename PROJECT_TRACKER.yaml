@@ -1,12 +1,13 @@
 agent: orin
 analysis:
   counts:
-    directories: 8
+    directories: 11
     file_sizes:
-      mindot/__init__.py: 1014
+      mindot/__init__.py: 126
       mindot/ab_test.py: 1038
       mindot/advanced.py: 22584
       mindot/bayesian.py: 1831
+      mindot/cli.py: 7649
       mindot/core.py: 3482
       mindot/glain.py: 2152
       mindot/integration/__init__.py: 881
@@ -16,6 +17,7 @@ analysis:
       mindot/integration/owl.py: 14936
       mindot/integration/senbot.py: 2922
       mindot/learning.py: 1456
+      mindot/logging.py: 956
       mindot/mcda.py: 4679
       mindot/methods.py: 710
       mindot/metrologic.py: 18839
@@ -26,30 +28,41 @@ analysis:
       mindot/simulation.py: 4400
       mindot/stakeholder.py: 1305
       mindot/trees.py: 1813
+      mindot_cli.py: 399
+      src/mindot/__init__.py: 1005
+      src/mindot/__main__.py: 102
+      src/mindot/cli.py: 482
+      src/mindot/logging_config.py: 763
       test_integration.py: 1712
       test_mindot/test_bayesian.py: 1437
       test_mindot/test_core.py: 1170
       test_mindot/test_features.py: 4001
       test_mindot/test_integration.py: 2396
       test_mindot/test_mcda.py: 1672
+      tests/__init__.py: 1087
+      tests/test_core.py: 918
+      tests/test_decomposition.py: 505
+      tests/test_evaluation.py: 353
+      tests/test_logging.py: 534
+      tests/test_mindot.py: 1977
     files_by_type:
-      (no extension): 4
+      (no extension): 14
       .TAG: 1
       .iml: 1
       .ini: 1
-      .md: 5
-      .py: 29
+      .md: 8
+      .py: 42
       .toml: 1
       .xml: 5
-      .yaml: 1
+      .yaml: 2
       .yml: 1
     per_file:
       mindot/__init__.py:
         class_count: 0
-        file_size: 1014
+        file_size: 126
         function_count: 0
-        import_count: 6
-        word_count: 82
+        import_count: 1
+        word_count: 15
       mindot/ab_test.py:
         class_count: 1
         file_size: 1038
@@ -68,6 +81,12 @@ analysis:
         function_count: 0
         import_count: 2
         word_count: 163
+      mindot/cli.py:
+        class_count: 0
+        file_size: 7649
+        function_count: 20
+        import_count: 22
+        word_count: 609
       mindot/core.py:
         class_count: 4
         file_size: 3482
@@ -122,6 +141,12 @@ analysis:
         function_count: 0
         import_count: 2
         word_count: 134
+      mindot/logging.py:
+        class_count: 0
+        file_size: 956
+        function_count: 1
+        import_count: 3
+        word_count: 74
       mindot/mcda.py:
         class_count: 1
         file_size: 4679
@@ -182,6 +207,36 @@ analysis:
         function_count: 0
         import_count: 2
         word_count: 183
+      mindot_cli.py:
+        class_count: 0
+        file_size: 399
+        function_count: 1
+        import_count: 2
+        word_count: 45
+      src/mindot/__init__.py:
+        class_count: 0
+        file_size: 1005
+        function_count: 2
+        import_count: 2
+        word_count: 99
+      src/mindot/__main__.py:
+        class_count: 0
+        file_size: 102
+        function_count: 0
+        import_count: 1
+        word_count: 13
+      src/mindot/cli.py:
+        class_count: 0
+        file_size: 482
+        function_count: 1
+        import_count: 2
+        word_count: 53
+      src/mindot/logging_config.py:
+        class_count: 0
+        file_size: 763
+        function_count: 1
+        import_count: 3
+        word_count: 61
       test_integration.py:
         class_count: 0
         file_size: 1712
@@ -218,12 +273,46 @@ analysis:
         function_count: 0
         import_count: 2
         word_count: 158
-audit_date: '1773523749.001575'
+      tests/__init__.py:
+        class_count: 2
+        file_size: 1087
+        function_count: 0
+        import_count: 2
+        word_count: 103
+      tests/test_core.py:
+        class_count: 2
+        file_size: 918
+        function_count: 0
+        import_count: 2
+        word_count: 94
+      tests/test_decomposition.py:
+        class_count: 0
+        file_size: 505
+        function_count: 3
+        import_count: 2
+        word_count: 56
+      tests/test_evaluation.py:
+        class_count: 0
+        file_size: 353
+        function_count: 2
+        import_count: 2
+        word_count: 38
+      tests/test_logging.py:
+        class_count: 0
+        file_size: 534
+        function_count: 2
+        import_count: 2
+        word_count: 58
+      tests/test_mindot.py:
+        class_count: 3
+        file_size: 1977
+        function_count: 0
+        import_count: 3
+        word_count: 175
+audit_date: '1773536892.9449103'
 dimensions:
   agent_awareness:
     details:
-      issues:
-      - No CLI file found
       score: 0
       status: fail
     score: 0
@@ -231,47 +320,49 @@ dimensions:
   changelog_tracking:
     details:
       issues:
-      - fix: Create CHANGES.md
-        rule: CHANGES.md not found
+      - fix: Add entries to CHANGES.md for recent changes
+        rule: 'Low changelog coverage: 38%'
         severity: high
-      score: 0
-      status: fail
-    score: 0
-    status: fail
+        unmatched_commits:
+        - "79634bc Summary \u2022 Fixed a TypeError where OwlMethod, Metrolo"
+        - "c57e1e3 Summary \u2022 Fixed a TypeError where OwlMethod, Metrolo"
+        - c0762ee Merge remote-tracking branch 'local/morg-ws' into ga
+        - 2906f5b cleanup
+        - 072f206 Add Owl + Metrologic integration to MindOT
+      score: 40
+      status: partial
+    score: 40
+    status: partial
   ci_cd_config:
     details:
-      ci_cd_found: []
-      issues:
-      - fix: Add CI/CD configuration (GitHub Actions, GitLab CI, etc.)
-        rule: No CI/CD configuration found
-        severity: high
-      score: 0
-      status: fail
-    score: 0
-    status: fail
+      ci_cd_found:
+      - GitHub Actions
+      issues: []
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   ci_cd_documentation:
     details:
-      ci_cd_docs_found: []
-      issues:
-      - fix: Create CONTRIBUTING.md or docs/ci-cd.md with CI/CD pipeline documentation
-        rule: No CI/CD documentation found
-        severity: high
-      score: 0
-      status: fail
-    score: 0
-    status: fail
+      ci_cd_docs_found:
+      - CONTRIBUTING.md
+      issues: []
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   cli_documentation:
     details:
       exists: true
-      score: 66
+      score: 100
       sections_found:
       - Usage
-      - Examples
-      sections_missing:
       - Arguments
-      status: partial
-    score: 66
-    status: partial
+      - Examples
+      sections_missing: []
+      status: pass
+    score: 100
+    status: pass
   code_quality_pylint:
     details:
       issues: []
@@ -288,7 +379,7 @@ dimensions:
     status: fail
   dependency_strategy:
     details:
-      external_imports: 131
+      external_imports: 141
       info: 'Hint: 64 GitVein projects available but not used: PyQt5Pandas, apig,
         asolutionfor, axn, basicbot...'
       internal_import_details:
@@ -298,8 +389,8 @@ dimensions:
       - file: mindot/metrologic.py
         module: mindot.core
         project: mindot
-      - file: mindot/senbot.py
-        module: mindot.core
+      - file: mindot/cli.py
+        module: mindot
         project: mindot
       - file: mindot/senbot.py
         module: mindot.core
@@ -322,27 +413,27 @@ dimensions:
       - file: mindot/senbot.py
         module: mindot.core
         project: mindot
-      internal_imports: 20
+      internal_imports: 23
       internal_projects_used:
       - mindot
-      leverage_score: 13.25
+      leverage_score: 14.02
       score: 100
       status: pass
-      total_imports: 151
+      total_imports: 164
     score: 100
     status: pass
   documentation:
     details:
-      missing:
-      - CHANGES.md
-      - CONTRIBUTING.md
+      missing: []
       present:
       - README.md
+      - CHANGES.md
       - STATE.md
-      score: 50
-      status: partial
-    score: 50
-    status: partial
+      - CONTRIBUTING.md
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   duplicate_files:
     details:
       duplicate_count: 0
@@ -362,15 +453,15 @@ dimensions:
         rule: 'Generic Exception excepts found: 18'
         severity: medium
       proper_try_except: 5
-      score: 20
+      score: 30
       status: partial
-    score: 20
+    score: 30
     status: partial
   file_sizes:
     details:
       large_file_count: 0
       score: 75
-      small_file_count: 2
+      small_file_count: 8
       status: partial
     score: 75
     status: partial
@@ -422,7 +513,7 @@ dimensions:
         - GitPython (BSD-3-Clause)
         - ImageIO (BSD-2-Clause)
         - Jinja2 (BSD License)
-        rule: 'Non-MIT licenses: 315/595'
+        rule: 'Non-MIT licenses: 315/594'
         severity: high
       - fix: Verify license manually or remove dependency
         packages:
@@ -431,11 +522,11 @@ dimensions:
         - command-not-found
         - cupshelpers
         - distro-info
-        rule: 'Unknown licenses: 16/595'
+        rule: 'Unknown licenses: 16/594'
         severity: high
-      mit_percentage: 44.4
-      score: 25
-      status: partial
+      mit_percentage: 44.3
+      score: 80
+      status: pass
       tools_available:
       - pip-licenses
       tools_checked:
@@ -443,8 +534,8 @@ dimensions:
       - safety
       - pip-licenses
       - dependency-check
-    score: 25
-    status: partial
+    score: 80
+    status: pass
   licenses:
     details:
       issues: []
@@ -455,14 +546,15 @@ dimensions:
   logging:
     details:
       print_files:
+      - mindot_cli.py
       - test_integration.py
-      print_statements: 12
-      score: 0
-      status: fail
-      uses_logging: false
+      print_statements: 39
+      score: 75
+      status: partial
+      uses_logging: true
       uses_logma: false
-    score: 0
-    status: fail
+    score: 75
+    status: partial
   mkdocs_mkdocstrings:
     details:
       docs_directory: true
@@ -476,55 +568,16 @@ dimensions:
     status: pass
   module_cli_coverage:
     details:
-      cli_commands: []
-      context:
-        actual: 0/17 modules have CLI commands (0%)
-        description: Ensures every module has a corresponding CLI command for accessibility
-        dimension: module_cli_coverage
-        expected: All modules should have CLI commands (100% coverage at 80% threshold)
-        fix_guidance: 'Add CLI commands for: ab_test, advanced, bayesian, core, glain,
-          integration, learning, mcda, methods, metrologic, models, owl, rules, senbot,
-          simulation, stakeholder, trees. Map each module to a CLI command in cli.py
-          using subparsers.add_parser(''senbot'').'
-        what_it_tests: Whether each Python module in the package has a matching CLI
-          command entry point
-        why_partial_or_fail: 'Modules missing CLI commands: ab_test, advanced, bayesian,
-          core, glain, integration, learning, mcda, methods, metrologic, models, owl,
-          rules, senbot, simulation, stakeholder, trees. Available CLI commands found:
-          none. Each module should have either: (1) a matching @cli.command()/@app.command()
-          decorator, (2) a subparsers.add_parser() call matching the module name,
-          or (3) a cmd_XXX function in cli.py that maps to the module.'
-      covered_modules: 0
-      issues:
-      - fix: Add CLI commands for each module
-        rule: No CLI commands found for modules
-        severity: critical
-        uncovered_modules:
-        - senbot
-        - methods
-        - rules
-        - integration
-        - mcda
-        - simulation
-        - core
-        - stakeholder
-        - metrologic
-        - ab_test
-        - models
-        - owl
-        - advanced
-        - glain
-        - bayesian
-        - learning
-        - trees
-      module_list:
+      cli_commands:
       - ab_test
       - advanced
       - bayesian
       - core
+      - decompose
       - glain
       - integration
       - learning
+      - logging
       - mcda
       - methods
       - metrologic
@@ -535,12 +588,94 @@ dimensions:
       - simulation
       - stakeholder
       - trees
-      score: 0
-      status: fail
-      total_modules: 17
-      uncovered_modules: 17
-    score: 0
-    status: fail
+      context:
+        actual: 18/19 modules have CLI commands (94%)
+        description: Ensures every module has a corresponding CLI command for accessibility
+        dimension: module_cli_coverage
+        expected: All modules should have CLI commands (100% coverage at 80% threshold)
+        fix_guidance: 'Add CLI commands for: cli. Map each module to a CLI command
+          in cli.py using subparsers.add_parser(''cli'').'
+        what_it_tests: Whether each Python module in the package has a matching CLI
+          command entry point
+        why_partial_or_fail: 'Modules missing CLI commands: cli. Available CLI commands
+          found: ab_test, advanced, bayesian, core, decompose, glain, integration,
+          learning, logging, mcda, methods, metrologic, models, owl, rules, senbot,
+          simulation, stakeholder, trees. Each module should have either: (1) a matching
+          @cli.command()/@app.command() decorator, (2) a subparsers.add_parser() call
+          matching the module name, or (3) a cmd_XXX function in cli.py that maps
+          to the module.'
+      covered_modules: 18
+      issues:
+      - available_cli_commands:
+        - rules
+        - glain
+        - metrologic
+        - senbot
+        - ab_test
+        - core
+        - integration
+        - learning
+        - logging
+        - bayesian
+        - owl
+        - decompose
+        - trees
+        - stakeholder
+        - models
+        - methods
+        - mcda
+        - simulation
+        - advanced
+        covered_modules:
+        - rules
+        - senbot
+        - ab_test
+        - mcda
+        - trees
+        - stakeholder
+        - core
+        - simulation
+        - metrologic
+        - advanced
+        - glain
+        - integration
+        - models
+        - learning
+        - methods
+        - logging
+        - bayesian
+        - owl
+        fix: 'Add CLI commands for: cli'
+        rule: 'CLI coverage: 18/19 modules'
+        severity: medium
+        uncovered_modules:
+        - cli
+      module_list:
+      - ab_test
+      - advanced
+      - bayesian
+      - cli
+      - core
+      - glain
+      - integration
+      - learning
+      - logging
+      - mcda
+      - methods
+      - metrologic
+      - models
+      - owl
+      - rules
+      - senbot
+      - simulation
+      - stakeholder
+      - trees
+      score: 94
+      status: pass
+      total_modules: 19
+      uncovered_modules: 1
+    score: 94
+    status: pass
   pii_secrets:
     details:
       files_with_secrets: 0
@@ -552,12 +687,10 @@ dimensions:
     status: pass
   readme_quality:
     details:
-      issues:
-      - fix: 'Add sections: installation'
-        rule: 'Missing sections: installation'
-        severity: medium
+      issues: []
       score: 60
       sections_found:
+      - installation
       - usage
       - features
       sections_required:
@@ -565,62 +698,65 @@ dimensions:
       - usage
       - features
       status: partial
-      word_count: 278
+      word_count: 118
     score: 60
     status: partial
   security_bandit:
     details:
       details:
-        files_scanned: 23
+        files_scanned: 25
         high: 0
         low: 38
         medium: 0
         total: 38
-      issues:
-      - fix: Review low severity security issues
-        rule: 'Bandit LOW severity issues: 38'
-        severity: medium
-      score: 14
-      status: partial
-    score: 14
-    status: partial
+      issues: []
+      score: 80
+      status: pass
+    score: 80
+    status: pass
   security_ruff:
     details:
       issues: []
-      score: 75
-      status: partial
-    score: 75
-    status: partial
+      score: 80
+      status: pass
+    score: 80
+    status: pass
   structure:
     details:
-      missing_dirs:
-      - tests
+      missing_dirs: []
       missing_files: []
       present_dirs:
       - docs
       - test_mindot
+      - tests
       - mindot
+      - src
       present_files:
+      - mindot_cli.py
       - CLI.md
       - test_integration.py
       - pyproject.toml
       - STATE.md
+      - CONTRIBUTING.md
       - pytest.ini
       - README.md
       - mkdocs.yml
+      - CHANGES.md
+      - mindot_config.yaml
       - LICENSE
       - PROJECT_TRACKER.yaml
-      score: 85
+      score: 100
       status: pass
-    score: 85
+    score: 100
     status: pass
   testing:
     details:
-      score: 0
-      status: fail
-      test_dir_exists: false
-    score: 0
-    status: fail
+      score: 50
+      status: pass
+      test_dir: tests
+      test_file_count: 5
+    score: 50
+    status: pass
   todo_tracking:
     details:
       issues: []
@@ -640,16 +776,16 @@ dimensions:
   type_annotations:
     details:
       annotated_functions: 114
-      annotation_percentage: 50.7
+      annotation_percentage: 41.6
       issues:
       - fix: Add type hints to function signatures and return types
-        rule: 'Type annotation coverage: 50.7%'
+        rule: 'Type annotation coverage: 41.6%'
         severity: medium
-      score: 60
-      status: partial
-      total_functions: 225
-    score: 60
-    status: partial
+      score: 80
+      status: pass
+      total_functions: 274
+    score: 80
+    status: pass
   type_check_pyright:
     details:
       issues: []
@@ -662,19 +798,19 @@ dimensions:
       issues: []
       score: 100
       status: pass
-      total_functions: 220
+      total_functions: 269
       wrapper_count: 0
     score: 100
     status: pass
-overall_score: 66.39
+overall_score: 84.92
 project: mindot
 summary:
-  failing: 8
+  failing: 2
   gitvein_projects_available: 65
-  passing: 14
+  passing: 24
   total_dimensions: 32
 versions:
-  project: b71a2d3
+  project: 24e7927
   project_status: dirty
-  project_uncommitted_changes: 1
+  project_uncommitted_changes: 10
   sasquatch: unknown
