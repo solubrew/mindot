@@ -38,7 +38,7 @@ dev = [
 mindot = "mindot.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["mindot"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
