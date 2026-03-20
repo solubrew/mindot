@@ -1,11 +1,28 @@
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@||
 """
-MindOT SenBot Tool - Enhanced with Owl and Metrologic integration.
+---
+<(META)>:
+	docid:
+	name:
+	description: >
+	    MindOT SenBot Tool - Enhanced with Owl and Metrologic integration.
+	version: 0.0.0.0.0.0
+	authority: filesystem
+	security: seclvl2
+	<(WT)>: -32
 """
-
+# -*- coding: utf-8 -*
+# ======================================Standard Library Modules======================================================||
+from os.path import abspath, dirname, join
+import datetime as dt
 import json
 from typing import Any, Dict, List, Optional
-
+# ======================================3rd Party Library Modules=====================================================||
 from loguru import logger
+
+# ======================================Solutions Brewer Library Modules==============================================||
+from condor import condor
+from ogma.logma import Logma
 
 from senbot.agent.tools.base import Tool
 SENBOT_AVAILABLE = True
@@ -15,6 +32,16 @@ from mindot.core import Engine, Decision, Method
 from mindot.owl import OwlMethod, OwlModel, OwlFeatureAnalysis
 from mindot.metrologic import MetrologicMethod, MetrologicModel, StatisticalAnalyzer
 from mindot.advanced import AdvancedDecisionMethod, EnsembleDecisionMethod
+
+# ====================================================================================================================||
+here = join(dirname(__file__), '')  # ||
+log = True
+logma = Logma(__name__)
+
+# ====================================================================================================================||
+pxcfg = join(here, '_data_', '.yaml')
+
+
 
 
 class MindOTTool(Tool):
@@ -298,3 +325,6 @@ class MindOTTool(Tool):
                 "ensemble_voting": self._enable_advanced,
             }
         }
+# ====================================================================================================================||
+
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@||
