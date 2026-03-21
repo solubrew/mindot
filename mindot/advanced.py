@@ -1,3 +1,4 @@
+
 """
 Advanced Decision Methods for MindOT Decision Engine
 
@@ -17,16 +18,14 @@ import numpy as np
 import pandas as pd
 
 # Import the base methods
-from mindot.core import Method, Decision
-from mindot.owl import OwlModel, OwlFeatureAnalysis, OwlMethod
-from mindot.metrologic import MetrologicModel, MetrologicMethod, StatisticalAnalyzer
+from mindot.mindot import Method, Decision
+from mindot.models import OwlMethod
+from mindot.methods import MetrologicMethod
+from mindot.bayesian import StatisticalAnalyzer
 
-# Try to import micromole for storage (optional dependency)
-try:
-    from micromole import MicroStash
-    MICROMOLE_AVAILABLE = True
-except ImportError:
-    MICROMOLE_AVAILABLE = False
+from micromole.micromole import MicroStash
+
+MICROMOLE_AVAILABLE = True
 
 
 class EnsembleVoting(Enum):
