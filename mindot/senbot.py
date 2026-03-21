@@ -28,7 +28,7 @@ from senbot.agent.tools.base import Tool
 SENBOT_AVAILABLE = True
 from mindot.advanced import AdvancedDecisionMethod, EnsembleDecisionMethod
 from mindot.mindot import Decision, Engine
-from mindot.models import OwlMethod
+from mindot.models import OwlMethod, OwlModel
 from mindot.methods import MetrologicMethod
 
 # ====================================================================================================================||
