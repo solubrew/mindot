@@ -1,5 +1,5 @@
 from typing import Any
-from .core import Model
+from mindot.mindot import Model
 
 class SampleModel(Model):
     """
@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 # Import from core for Method base class
-from mindot.core import Method, Decision
+from mindot.mindot import Method, Decision
 
 from sklearn.metrics import accuracy_score, roc_auc_score, log_loss
 from micromole.micromole import MicroStash
