@@ -1,5 +1,33 @@
 from typing import Dict, Any
 from .core import Method
+from typing import List, Dict, Any, Optional
+import random
+from .core import Method, Decision
+
+
+class ABTest(Method):
+    """
+    A/B Testing Framework - Test decisions in parallel.
+    Randomly assigns a decision method to evaluate a request.
+    """
+
+    def __init__(self, name: str, methods: List[Method], weights: Optional[List[float]] = None):
+        super().__init__(name, models=[])  # Models not used directly here
+        self.test_methods = methods
+        self.weights = weights or [1.0] * len(methods)
+
+    def evaluate(self, context: Dict[str, Any]) -> Decision:
+        method = random.choices(self.test_methods, weights=self.weights, k=1)[0]
+        result = method.evaluate(context)
+
+        # Wrap result to show it was an A/B test
+        if isinstance(result, Decision):
+            result.reasoning["ab_test_method"] = method.name
+            return result
+        else:
+            return Decision(outcome=result, explanation=f"A/B Test using method: {method.name}",
+                            reasoning={"ab_test_method": method.name})
+
 
 class SimpleDecisionMethod(Method):
     """
@@ -477,137 +505,6 @@ class MetrologicMethod(Method):
         return 0.0
 
 
-class StatisticalAnalyzer:
-    """
-    Statistical Analysis for MindOT Decision Engine.
-
-    Provides statistical computations using pandas/numpy.
-    """
-
-    def __init__(self, storage_name: str = "mindot_stats"):
-        """
-        Initialize statistical analyzer.
-
-        Args:
-            storage_name: Name for micromole storage instance
-        """
-        self._storage_name = storage_name
-        self._stats_cache: dict = {}
-
-        # Try to initialize micromole storage if owl is available
-        self._stash = None
-        try:
-            from owl import MicroStash
-            try:
-                self._stash = MicroStash(storage_name)
-            except Exception:
-                pass
-        except ImportError:
-            pass
-
-    def compute_statistics(
-            self,
-            data: np.ndarray,
-            store: bool = True
-    ) -> dict[str, float]:
-        """
-        Compute basic statistics on data.
-
-        Args:
-            data: Array-like data
-            store: Whether to cache results
-
-        Returns:
-            Dict with statistics
-        """
-        arr = np.array(data)
-
-        stats = {
-            "mean": float(np.mean(arr)),
-            "std": float(np.std(arr)),
-            "min": float(np.min(arr)),
-            "max": float(np.max(arr)),
-            "median": float(np.median(arr)),
-            "cv": float(np.std(arr) / np.mean(arr)) if np.mean(arr) != 0 else 0.0,
-            "q25": float(np.percentile(arr, 25)),
-            "q75": float(np.percentile(arr, 75)),
-            "n": len(arr)
-        }
-
-        if store:
-            self._stats_cache["statistics"] = stats
-            self._store_to_micromole("statistics", stats)
-
-        return stats
-
-    def compute_returns(
-            self,
-            prices: pd.Series,
-            store: bool = True
-    ) -> pd.Series:
-        """
-        Compute returns from prices.
-
-        Args:
-            prices: Series of prices
-            store: Whether to cache results
-
-        Returns:
-            Series of returns
-        """
-        returns = prices.pct_change().dropna()
-
-        if store:
-            self._stats_cache["returns"] = returns.to_dict()
-            self._store_to_micromole("returns", returns.to_dict())
-
-        return returns
-
-    def compute_volatility(
-            self,
-            returns: pd.Series,
-            window: int = 20,
-            store: bool = True
-    ) -> pd.Series:
-        """
-        Compute rolling volatility.
-
-        Args:
-            returns: Series of returns
-            window: Rolling window size
-            store: Whether to cache results
-
-        Returns:
-            Series of rolling volatility
-        """
-        volatility = returns.rolling(window=window).std() * np.sqrt(252)
-
-        if store:
-            self._stats_cache["volatility"] = volatility.to_dict()
-
-        return volatility
-
-    def _store_to_micromole(self, key: str, data: dict):
-        """Store data to micromole if available."""
-        if self._stash is not None:
-            try:
-                import json
-                self._stash.write(f"stats_{key}", json.dumps(data))
-            except Exception:
-                pass
-
-    def close(self):
-        """Close storage resources."""
-        if hasattr(self, '_stash') and self._stash is not None:
-            try:
-                self._stash.close()
-            except Exception:
-                pass
-            self._stash = None
-
-    def __del__(self):
-        """Ensure resources are released on deletion."""
-        self.close()
 
 
 # Backwards compatibility
