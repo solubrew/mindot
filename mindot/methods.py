@@ -14,11 +14,14 @@
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
+from typing import List, Dict, Any, Optional
+import random
 # ======================================3rd Party Library Modules=====================================================||
 
 # ======================================Solutions Brewer Library Modules==============================================||
 from condor import condor
 from ogma.logma import Logma
+from mindot.mindot import Method, Decision
 
 # ====================================================================================================================||
 here = join(dirname(__file__), '')  # ||
@@ -26,18 +29,7 @@ log = True
 logma = Logma(__name__)
 
 # ====================================================================================================================||
-pxcfg = join(here, '_data_', '.yaml')
-
-
-
-
-
-from typing import Dict, Any
-from .core import Method
-from typing import List, Dict, Any, Optional
-import random
-from .core import Method, Decision
-
+pxcfg = join(here, '_data_', 'methods.yaml')
 
 class ABTest(Method):
     """
