@@ -539,7 +539,7 @@ class OwlMethod(Method):
         Returns:
             Decision object with evaluation results
         """
-        from mindot.core import Decision
+        from mindot.mindot import Decision
 
         target = context.get("target", "general")
         options = context.get("options", [])
@@ -582,7 +582,7 @@ class OwlMethod(Method):
 
     def _evaluate_importance_or_suitability(self, context: dict) -> "Decision":
         """Evaluate importance or tool suitability."""
-        from mindot.core import Decision
+        from mindot.mindot import Decision
 
         target = context.get("target", "")
         content = context.get("content", context.get("task", ""))
@@ -644,7 +644,7 @@ class OwlMethod(Method):
 
     def _evaluate_features(self, context: dict) -> "Decision":
         """Evaluate features using PCA/t-SNE."""
-        from mindot.core import Decision
+        from mindot.mindot import Decision
 
         data = context.get("data", {})
         features = context.get("features", [])
