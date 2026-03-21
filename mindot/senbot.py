@@ -29,7 +29,7 @@ SENBOT_AVAILABLE = True
 from mindot.advanced import AdvancedDecisionMethod, EnsembleDecisionMethod
 from mindot.mindot import Decision, Engine
 from mindot.models import OwlMethod, OwlModel
-from mindot.methods import MetrologicMethod
+from mindot.methods import MetrologicMethod, MetrologicModel
 
 # ====================================================================================================================||
 here = join(dirname(__file__), '')  # ||
