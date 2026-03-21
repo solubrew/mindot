@@ -26,12 +26,10 @@ from ogma.logma import Logma
 
 from senbot.agent.tools.base import Tool
 SENBOT_AVAILABLE = True
-
-# Import from core using absolute import
-from mindot.core import Engine, Decision, Method
-from mindot.owl import OwlMethod, OwlModel, OwlFeatureAnalysis
-from mindot.metrologic import MetrologicMethod, MetrologicModel, StatisticalAnalyzer
 from mindot.advanced import AdvancedDecisionMethod, EnsembleDecisionMethod
+from mindot.mindot import Decision
+from mindot.models import OwlMethod
+from mindot.methods import MetrologicMethod
 
 # ====================================================================================================================||
 here = join(dirname(__file__), '')  # ||
