@@ -1,3 +1,37 @@
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@||
+"""
+---
+<(META)>:
+	docid:
+	name:
+	description: >
+	version: 0.0.0.0.0.0
+	authority: filesystem
+	security: seclvl2
+	<(WT)>: -32
+"""
+# -*- coding: utf-8 -*
+# ======================================Standard Library Modules======================================================||
+from os.path import abspath, dirname, join
+import datetime as dt
+# ======================================3rd Party Library Modules=====================================================||
+
+# ======================================Solutions Brewer Library Modules==============================================||
+from condor import condor
+from ogma.logma import Logma
+
+# ====================================================================================================================||
+here = join(dirname(__file__), '')  # ||
+log = True
+logma = Logma(__name__)
+
+# ====================================================================================================================||
+pxcfg = join(here, '_data_', '.yaml')
+
+
+
+
+
 from typing import Dict, Any
 from .core import Method
 from typing import List, Dict, Any, Optional
@@ -404,7 +438,6 @@ class MetrologicModel:
         self.close()
 
 
-from mindot.core import Method, Decision
 
 
 class MetrologicMethod(Method):
@@ -505,15 +538,6 @@ class MetrologicMethod(Method):
         return 0.0
 
 
+# ====================================================================================================================||
 
-
-# Backwards compatibility
-__all__ = [
-    "TechnicalIndicatorResult",
-    "TrendSignal",
-    "MetrologicModel",
-    "MetrologicMethod",
-    "StatisticalAnalyzer",
-    "METROLOGIC_AVAILABLE",
-    "PANDAS_TA_AVAILABLE"
-]
+# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@||
