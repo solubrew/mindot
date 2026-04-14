@@ -23,8 +23,7 @@ from loguru import logger
 # ======================================Solutions Brewer Library Modules==============================================||
 from condor import condor
 from ogma.logma import Logma
-
-from senbot.agent.tools.base import Tool
+from skillator.tools.base import Tool
 SENBOT_AVAILABLE = True
 from mindot.advanced import AdvancedDecisionMethod, EnsembleDecisionMethod
 from mindot.mindot import Decision, Engine
