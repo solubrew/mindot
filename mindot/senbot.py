@@ -21,8 +21,8 @@ from typing import Any, Dict, List, Optional
 from loguru import logger
 
 # ======================================Solutions Brewer Library Modules==============================================||
-from condor import condor
-from ogma.logma import Logma
+from kahndor import kahndor
+from kahndor.logma import Logma
 from skillator.tools.base import Tool
 SENBOT_AVAILABLE = True
 from mindot.advanced import AdvancedDecisionMethod, EnsembleDecisionMethod
