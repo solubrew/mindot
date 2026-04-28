@@ -77,12 +77,6 @@ class SimpleDecisionMethod(Method):
 Metrologic Integration for MindOT Decision Engine
 
 Provides technical analysis and financial indicators using pandas_ta.
-Uses the actual metrologic package from tuh venv for analytics.
-
-Dependency Chain:
-    sklearn → owl → micromole → pycurity → squirl → falcon
-                    ↓
-          (data storage for large datasets + results)
 """
 
 from typing import Any, Optional
@@ -90,14 +84,12 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from metrologic.analytics import evaluation as metrologic_eval
-from metrologic import analytics
-
-METROLOGIC_AVAILABLE = True
-
-import pandas_ta as ta
-
-PANDAS_TA_AVAILABLE = True
+try:
+    import pandas_ta as ta
+    PANDAS_TA_AVAILABLE = True
+except ImportError:
+    ta = None
+    PANDAS_TA_AVAILABLE = False
 
 
 @dataclass
@@ -126,29 +118,11 @@ class MetrologicModel:
     """
     Metrologic Model for MindOT Decision Engine.
 
-    Uses pandas_ta for technical analysis with micromole for data storage.
+    Uses pandas_ta for technical analysis.
     """
 
-    def __init__(self, storage_name: str = "mindot_metrologic"):
-        """
-        Initialize Metrologic model.
-
-        Args:
-            storage_name: Name for micromole storage instance
-        """
-        self._storage_name = storage_name
+    def __init__(self):
         self._results_cache: dict = {}
-
-        # Try to initialize micromole storage if owl is available
-        self._stash = None
-        try:
-            from owl import MicroStash
-            try:
-                self._stash = MicroStash(storage_name)
-            except Exception:
-                pass
-        except ImportError:
-            pass
 
     def calculate_indicators(
             self,
@@ -162,7 +136,7 @@ class MetrologicModel:
         Args:
             data: DataFrame with 'Open', 'High', 'Low', 'Close', 'Volume' columns
             indicators: List of indicators to calculate (default: all)
-            store: Whether to store results in micromole
+            store: Whether to cache results
 
         Returns:
             TechnicalIndicatorResult with indicator values
@@ -218,7 +192,6 @@ class MetrologicModel:
 
         if store:
             self._cache_result("indicators", result)
-            self._store_to_micromole("indicators", result)
 
         return result
 
@@ -232,7 +205,7 @@ class MetrologicModel:
 
         Args:
             data: DataFrame with price data OR list of numerical values
-            store: Whether to store results in micromole
+            store: Whether to cache results
 
         Returns:
             TrendSignal with direction, strength, and confidence
@@ -328,7 +301,6 @@ class MetrologicModel:
 
         if store:
             self._cache_result("trend", result)
-            self._store_to_micromole("trend", result)
 
         return result
 
@@ -342,7 +314,7 @@ class MetrologicModel:
 
         Args:
             data: DataFrame with price data
-            store: Whether to store results in micromole
+            store: Whether to cache results
 
         Returns:
             Dict with signals and metadata
@@ -372,62 +344,14 @@ class MetrologicModel:
 
         if store:
             self._cache_result("signals", result)
-            self._store_to_micromole("signals", result)
 
         return result
 
     def _cache_result(self, key: str, result: Any):
-        """Cache result in memory."""
         self._results_cache[key] = result
 
-    def _store_to_micromole(self, key: str, result: Any):
-        """Store result to micromole if available."""
-        if self._stash is not None:
-            try:
-                import json
-                # Convert result to storable format
-                if isinstance(result, TrendSignal):
-                    data = {
-                        "direction": result.direction,
-                        "strength": float(result.strength),
-                        "confidence": float(result.confidence),
-                        "signals": result.signals,
-                        "metadata": result.metadata
-                    }
-                else:
-                    data = result if isinstance(result, dict) else {"result": str(result)}
-                self._stash.write(f"metrologic_{key}", json.dumps(data))
-            except Exception:
-                pass  # Silently fail if storage unavailable
-
     def get_cached(self, key: str) -> Optional[Any]:
-        """Retrieve cached result."""
         return self._results_cache.get(key)
-
-    def get_stored(self, key: str) -> Optional[dict]:
-        """Retrieve result from micromole storage."""
-        if self._stash is not None:
-            try:
-                import json
-                data = self._stash.read(f"metrologic_{key}")
-                if data:
-                    return json.loads(data)
-            except Exception:
-                return None
-        return None
-
-    def close(self):
-        """Close storage resources."""
-        if hasattr(self, '_stash') and self._stash is not None:
-            try:
-                self._stash.close()
-            except Exception:
-                pass
-            self._stash = None
-
-    def __del__(self):
-        """Ensure resources are released on deletion."""
-        self.close()
 
 
 

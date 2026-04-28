@@ -85,41 +85,16 @@ class StatisticalAnalyzer:
     Provides statistical computations using pandas/numpy.
     """
 
-    def __init__(self, storage_name: str = "mindot_stats"):
-        """
-        Initialize statistical analyzer.
-
-        Args:
-            storage_name: Name for micromole storage instance
-        """
-        self._storage_name = storage_name
+    def __init__(self):
         self._stats_cache: dict = {}
-
-        # Try to initialize micromole storage if owl is available
-        self._stash = None
-        try:
-            from owl import MicroStash
-            try:
-                self._stash = MicroStash(storage_name)
-            except Exception:
-                pass
-        except ImportError:
-            pass
 
     def compute_statistics(
             self,
             data: np.ndarray,
             store: bool = True
-    ) -> dict[str, float]:
+    ) -> dict:
         """
         Compute basic statistics on data.
-
-        Args:
-            data: Array-like data
-            store: Whether to cache results
-
-        Returns:
-            Dict with statistics
         """
         arr = np.array(data)
 
@@ -137,7 +112,6 @@ class StatisticalAnalyzer:
 
         if store:
             self._stats_cache["statistics"] = stats
-            self._store_to_micromole("statistics", stats)
 
         return stats
 
@@ -148,19 +122,11 @@ class StatisticalAnalyzer:
     ) -> pd.Series:
         """
         Compute returns from prices.
-
-        Args:
-            prices: Series of prices
-            store: Whether to cache results
-
-        Returns:
-            Series of returns
         """
         returns = prices.pct_change().dropna()
 
         if store:
             self._stats_cache["returns"] = returns.to_dict()
-            self._store_to_micromole("returns", returns.to_dict())
 
         return returns
 
@@ -171,15 +137,7 @@ class StatisticalAnalyzer:
             store: bool = True
     ) -> pd.Series:
         """
-        Compute rolling volatility.
-
-        Args:
-            returns: Series of returns
-            window: Rolling window size
-            store: Whether to cache results
-
-        Returns:
-            Series of rolling volatility
+        Compute rolling volatility (annualised).
         """
         volatility = returns.rolling(window=window).std() * np.sqrt(252)
 
@@ -187,28 +145,6 @@ class StatisticalAnalyzer:
             self._stats_cache["volatility"] = volatility.to_dict()
 
         return volatility
-
-    def _store_to_micromole(self, key: str, data: dict):
-        """Store data to micromole if available."""
-        if self._stash is not None:
-            try:
-                import json
-                self._stash.write(f"stats_{key}", json.dumps(data))
-            except Exception:
-                pass
-
-    def close(self):
-        """Close storage resources."""
-        if hasattr(self, '_stash') and self._stash is not None:
-            try:
-                self._stash.close()
-            except Exception:
-                pass
-            self._stash = None
-
-    def __del__(self):
-        """Ensure resources are released on deletion."""
-        self.close()
 
 # ====================================================================================================================||
 
