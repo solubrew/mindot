@@ -2,18 +2,21 @@
 """
 ---
 <(META)>:
-	docid:
-	name:
-	description: >
-	version: 0.0.0.0.0.0
-	authority: filesystem
-	security: seclvl2
-	<(WT)>: -32
+    docid:
+    name:
+    description: >
+        Mind of Theseus (MindOT) Core Components.
+    version: 0.0.0.0.0.0
+    authority: filesystem
+    security: seclvl2
+    <(WT)>: -32
 """
 # -*- coding: utf-8 -*
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
+from typing import List, Dict, Any, Optional, Callable
+from abc import ABC, abstractmethod
 # ======================================3rd Party Library Modules=====================================================||
 
 # ======================================Solutions Brewer Library Modules==============================================||
@@ -26,13 +29,7 @@ log = True
 logma = Logma(__name__)
 
 # ====================================================================================================================||
-pxcfg = join(here, '_data_', '.yaml')
-
-"""
-Mind of Theseus (MindOT) Core Components.
-"""
-from typing import List, Dict, Any, Optional, Callable
-from abc import ABC, abstractmethod
+pxcfg = join(here, '_data_', 'mindot.yaml')
 
 
 class Model(ABC):
@@ -63,81 +60,42 @@ class Method(ABC):
         pass
 
 
-class Decision:
+
+class MindOT(object):
     """
-    Represents a decision result, including the outcome, reasoning, confidence, and explanation.
-    """
-
-    def __init__(self, outcome: Any, confidence: float = 1.0, explanation: str = "",
-                 reasoning: Optional[Dict[str, Any]] = None, metadata: Optional[Dict[str, Any]] = None):
-        self.outcome = outcome
-        self.confidence = confidence
-        self.explanation = explanation
-        self.reasoning = reasoning or {}
-        self.metadata = metadata or {}
-
-    def to_dict(self) -> Dict[str, Any]:
-        """
-        Returns a dictionary representation of the decision, suitable for agent memory injection.
-        """
-        return {
-            "outcome": self.outcome,
-            "confidence": self.confidence,
-            "explanation": self.explanation,
-            "reasoning": self.reasoning,
-            "metadata": self.metadata
-        }
-
-    def __repr__(self):
-        return f"Decision(outcome={self.outcome}, confidence={self.confidence}, explanation='{self.explanation}', reasoning={self.reasoning}, metadata={self.metadata})"
-
-
-class Engine:
-    """
-    The main decision engine that coordinates methods and models to produce a decision.
+    Decision Engine Manager.
     """
 
-    def __init__(self, methods: Optional[List[Method]] = None):
+    def __init__(self, methods: Optional[List[Method]] = None, cfg: Optional[Dict[str, Any]] = None):
+        """"""
+        self.config = kahndor.Instruct(pxcfg).select("MindOT").override(cfg)
         self.methods = methods or []
         self._last_context: Dict[str, Any] = {}
         self._on_reevaluation_callbacks: List[Callable] = []
 
-    def on_reevaluation(self, callback: Callable):
-        """
-        Register a callback to be triggered when a re-evaluation occurs.
-        """
-        self._on_reevaluation_callbacks.append(callback)
+    def list_decision_engines(self):
+        """"""
 
-    def add_method(self, method: Method):
-        self.methods.append(method)
+    def get_decision_engine(self, name: str):
+        """"""
 
-    def reevaluate(self, new_context_update: Optional[Dict[str, Any]] = None) -> List[Decision]:
-        """
-        Triggers a re-evaluation using the last context merged with any updates.
-        """
-        if new_context_update:
-            self._last_context.update(new_context_update)
+    def select_decision_engine(self, name: str=None):
+        """"""
+        if name is None:
+            engine = self._decide_decision_engine()
+        else:
+            engine = self.get_decision_engine(name)
+        return engine
 
-        decisions = self.decide(self._last_context)
+    def run_decision_engine(self, engine: DecisionEngine):
+        """"""
+        decision = engine.evaluate()
+        return decision
 
-        for callback in self._on_reevaluation_callbacks:
-            callback(decisions)
-
-        return decisions
-
-    def decide(self, context: Dict[str, Any]) -> List[Decision]:
-        """
-        Executes all registered methods to provide a set of decisions.
-        """
-        self._last_context = context.copy()
-        decisions = []
-        for method in self.methods:
-            result = method.evaluate(context)
-            if isinstance(result, Decision):
-                decisions.append(result)
-            else:
-                decisions.append(Decision(outcome=result, reasoning={"method": method.name}))
-        return decisions
+    def _decide_decision_engine(self, context: Dict[str, Any] = None):
+        """"""
+        decision = self.run_decision_engine(DecisionRouterEngine(context=context))
+        return decision
 
 # ====================================================================================================================||
 
