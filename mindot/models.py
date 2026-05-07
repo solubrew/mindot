@@ -2,56 +2,87 @@
 """
 ---
 <(META)>:
-	docid:
-	name:
-	description: >
-	    Internal ML Models for MindOT Decision Engine
+        docid:
+        name:
+        description: >
+            Internal ML Models for MindOT Decision Engine
 
         Provides data-driven option weighting using internal ML evaluation metrics.
         Uses sklearn directly for metrics and dimensionality reduction.
-	version: 0.0.0.0.0.0
-	authority: filesystem
-	security: seclvl2
-	<(WT)>: -32
+        version: 0.0.0.0.0.0
+        authority: filesystem
+        security: seclvl2
+        <(WT)>: -32
 """
+
 # -*- coding: utf-8 -*
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
-from typing import Any, Optional
+from typing import Any, Optional, List, Dict
 from dataclasses import dataclass, field
 import numpy as np
+from abc import ABC, abstractmethod
 
 # ======================================3rd Party Library Modules=====================================================||
-try:
-    from sklearn.metrics import (
-        accuracy_score, roc_auc_score, log_loss,
-        precision_score, recall_score, f1_score
-    )
-    from sklearn.decomposition import PCA
-    from sklearn.manifold import TSNE
-    SKLEARN_AVAILABLE = True
-except ImportError:
-    SKLEARN_AVAILABLE = False
+from sklearn.metrics import (
+    accuracy_score,
+    roc_auc_score,
+    log_loss,
+    precision_score,
+    recall_score,
+    f1_score,
+)
+from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE
 
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
 from kahndor.logma import Logma
-from mindot.mindot import Method, Decision, Model
+from mindot.engines import Decision, DecisionEngine
 
 # ====================================================================================================================||
-here = join(dirname(__file__), '')  # ||
+here = join(dirname(__file__), "")  # ||
 log = True
 logma = Logma(__name__)
 
 # ====================================================================================================================||
-pxcfg = join(here, '_data_', '.yaml')
+pxcfg = join(here, "_data_", ".yaml")
+
+
+class Model(ABC):
+    """
+    Base class for models that provide data or predictions for decision making.
+    """
+
+    def __init__(self, name: str):
+        self.name = name
+
+    @abstractmethod
+    def predict(self, input_data: Any) -> Any:
+        pass
+
+
+class Method(ABC):
+    """
+    Base class for decision-making methods.
+    Methods use models to evaluate options and make decisions.
+    """
+
+    def __init__(self, name: str, models: Optional[List[Model]] = None):
+        self.name = name
+        self.models = models or []
+
+    @abstractmethod
+    def evaluate(self, context: Dict[str, Any]) -> Any:
+        pass
 
 
 class SampleModel(Model):
     """
     A simple model that provides fixed predictions based on input data.
     """
+
     def __init__(self, name: str, prediction_map: dict = None):
         super().__init__(name)
         self.prediction_map = prediction_map or {}
@@ -63,6 +94,7 @@ class SampleModel(Model):
 @dataclass
 class EvaluationResult:
     """Result of ML evaluation metrics."""
+
     auc: float
     log_loss: float
     accuracy: float
@@ -76,6 +108,7 @@ class EvaluationResult:
 @dataclass
 class FeatureResult:
     """Result of feature analysis."""
+
     pca_components: np.ndarray
     pca_variance_explained: np.ndarray
     tsne_embedding: Optional[np.ndarray] = None
@@ -94,21 +127,24 @@ class MLEvaluator:
         self._results_cache: dict = {}
 
     def evaluate(
-            self,
-            y_true: np.ndarray,
-            y_pred: np.ndarray,
-            y_pred_proba: Optional[np.ndarray] = None,
-            store: bool = True
+        self,
+        y_true: np.ndarray,
+        y_pred: np.ndarray,
+        y_pred_proba: Optional[np.ndarray] = None,
+        store: bool = True,
     ) -> EvaluationResult:
         """
         Evaluate model predictions using sklearn metrics.
         """
-        if not SKLEARN_AVAILABLE:
-            return EvaluationResult(
-                auc=0.0, log_loss=0.0, accuracy=0.0,
-                precision=0.0, recall=0.0, f1=0.0,
-                metadata={"error": "sklearn not available"}
-            )
+        # return EvaluationResult(
+        #     auc=0.0,
+        #     log_loss=0.0,
+        #     accuracy=0.0,
+        #     precision=0.0,
+        #     recall=0.0,
+        #     f1=0.0,
+        #     metadata={"error": "sklearn not available"},
+        # )
 
         auc = self._calc_auc(y_true, y_pred_proba) if y_pred_proba is not None else 0.0
         logloss = self._calc_logloss(y_true, y_pred_proba) if y_pred_proba is not None else 0.0
@@ -130,8 +166,8 @@ class MLEvaluator:
             metadata={
                 "n_samples": len(y_true),
                 "n_positive": int(np.sum(y_true)),
-                "n_negative": int(len(y_true) - np.sum(y_true))
-            }
+                "n_negative": int(len(y_true) - np.sum(y_true)),
+            },
         )
 
         if store:
@@ -152,10 +188,10 @@ class MLEvaluator:
     def _calc_logloss(self, y_true: np.ndarray, y_pred_proba: np.ndarray) -> float:
         try:
             if y_pred_proba is None:
-                return float('inf')
+                return float("inf")
             return log_loss(y_true, y_pred_proba)
         except (ValueError, Exception):
-            return float('inf')
+            return float("inf")
 
     def _calc_precision(self, y_true: np.ndarray, y_pred: np.ndarray) -> float:
         try:
@@ -189,22 +225,10 @@ class FeatureAnalyzer:
     def __init__(self):
         self._feature_cache: dict = {}
 
-    def pca_analysis(
-            self,
-            X: np.ndarray,
-            n_components: Optional[int] = None,
-            store: bool = True
-    ) -> FeatureResult:
+    def pca_analysis(self, X: np.ndarray, n_components: Optional[int] = None, store: bool = True) -> FeatureResult:
         """
         Perform PCA analysis on features.
         """
-        if not SKLEARN_AVAILABLE:
-            return FeatureResult(
-                pca_components=np.array([]),
-                pca_variance_explained=np.array([]),
-                metadata={"error": "sklearn not available"}
-            )
-
         if n_components is None:
             n_components = min(X.shape)
 
@@ -217,8 +241,8 @@ class FeatureAnalyzer:
             metadata={
                 "n_features": X.shape[1],
                 "n_samples": X.shape[0],
-                "total_variance_explained": float(np.sum(pca.explained_variance_ratio_))
-            }
+                "total_variance_explained": float(np.sum(pca.explained_variance_ratio_)),
+            },
         )
 
         if store:
@@ -227,22 +251,11 @@ class FeatureAnalyzer:
         return result
 
     def tsne_analysis(
-            self,
-            X: np.ndarray,
-            n_components: int = 2,
-            perplexity: float = 30.0,
-            store: bool = True
+        self, X: np.ndarray, n_components: int = 2, perplexity: float = 30.0, store: bool = True
     ) -> FeatureResult:
         """
         Perform t-SNE analysis on features.
         """
-        if not SKLEARN_AVAILABLE:
-            return FeatureResult(
-                pca_components=np.array([]),
-                pca_variance_explained=np.array([]),
-                metadata={"error": "sklearn not available"}
-            )
-
         n_samples = X.shape[0]
         perplexity = min(perplexity, n_samples - 1)
 
@@ -253,11 +266,7 @@ class FeatureAnalyzer:
             pca_components=np.array([]),
             pca_variance_explained=np.array([]),
             tsne_embedding=X_tsne,
-            metadata={
-                "n_features": X.shape[1],
-                "n_samples": n_samples,
-                "perplexity": perplexity
-            }
+            metadata={"n_features": X.shape[1], "n_samples": n_samples, "perplexity": perplexity},
         )
 
         if store:
@@ -265,11 +274,7 @@ class FeatureAnalyzer:
 
         return result
 
-    def combined_analysis(
-            self,
-            X: np.ndarray,
-            store: bool = True
-    ) -> FeatureResult:
+    def combined_analysis(self, X: np.ndarray, store: bool = True) -> FeatureResult:
         """
         Perform combined PCA + t-SNE analysis.
         """
@@ -286,11 +291,7 @@ class FeatureAnalyzer:
             pca_components=pca_result.pca_components,
             pca_variance_explained=pca_result.pca_variance_explained,
             tsne_embedding=tsne_result.tsne_embedding,
-            metadata={
-                **pca_result.metadata,
-                **tsne_result.metadata,
-                "combined": True
-            }
+            metadata={**pca_result.metadata, **tsne_result.metadata, "combined": True},
         )
 
         if store:
@@ -310,21 +311,17 @@ class MLMethod(Method):
     """
 
     def __init__(
-            self,
-            name: str = "ml_evaluation",
-            models: Optional[list] = None,
-            model: Optional[MLEvaluator] = None,
-            features: Optional[FeatureAnalyzer] = None
+        self,
+        name: str = "ml_evaluation",
+        models: Optional[list] = None,
+        model: Optional[MLEvaluator] = None,
+        features: Optional[FeatureAnalyzer] = None,
     ):
         super().__init__(name=name, models=models)
         self.model = model or MLEvaluator()
         self.features = features or FeatureAnalyzer()
 
-    def weight_options_by_performance(
-            self,
-            options: list,
-            performance_data: dict
-    ) -> dict:
+    def weight_options_by_performance(self, options: list, performance_data: dict) -> dict:
         """
         Weight options based on historical performance metrics.
 
@@ -343,20 +340,11 @@ class MLMethod(Method):
                 continue
 
             y_true, y_pred_proba = performance_data[option]
-            y_pred = (
-                np.argmax(y_pred_proba, axis=1)
-                if y_pred_proba.ndim > 1
-                else (y_pred_proba > 0.5).astype(int)
-            )
+            y_pred = np.argmax(y_pred_proba, axis=1) if y_pred_proba.ndim > 1 else (y_pred_proba > 0.5).astype(int)
 
             result = self.model.evaluate(y_true, y_pred, y_pred_proba, store=False)
 
-            score = (
-                result.auc * 0.3 +
-                (1 - min(result.log_loss, 1)) * 0.2 +
-                result.accuracy * 0.2 +
-                result.f1 * 0.3
-            )
+            score = result.auc * 0.3 + (1 - min(result.log_loss, 1)) * 0.2 + result.accuracy * 0.2 + result.f1 * 0.3
             weights[option] = score
 
         total = sum(weights.values())
@@ -365,11 +353,7 @@ class MLMethod(Method):
 
         return weights
 
-    def select_best_option(
-            self,
-            options: list,
-            performance_data: dict
-    ) -> str:
+    def select_best_option(self, options: list, performance_data: dict) -> str:
         """
         Select best option based on performance metrics.
         """
@@ -407,7 +391,7 @@ class MLMethod(Method):
                     outcome=best_option,
                     confidence=weights.get(best_option, 0.0),
                     explanation=f"ML evaluation selected {best_option} based on AUC/F1 metrics",
-                    reasoning={"method": "ml_evaluation", "weights": weights}
+                    reasoning={"method": "ml_evaluation", "weights": weights},
                 )
 
         outcome = options[0].get("name", "undecided") if options else "undecided"
@@ -426,13 +410,9 @@ class MLMethod(Method):
 
         if target == "importance_evaluation":
             is_risky = any(
-                word in content_lower
-                for word in ["delete", "remove", "drop", "truncate", "shutdown", "kill"]
+                word in content_lower for word in ["delete", "remove", "drop", "truncate", "shutdown", "kill"]
             )
-            is_reversible = any(
-                word in content_lower
-                for word in ["create", "add", "new", "enable", "start"]
-            )
+            is_reversible = any(word in content_lower for word in ["create", "add", "new", "enable", "start"])
 
             if is_risky and not is_reversible:
                 outcome, confidence = "ask_user", 0.8
@@ -442,10 +422,7 @@ class MLMethod(Method):
                 outcome, confidence = "ask_user", 0.5
 
         elif target == "tool_suitability":
-            is_coding = any(
-                word in content_lower
-                for word in ["code", "implement", "fix", "bug", "refactor", "test"]
-            )
+            is_coding = any(word in content_lower for word in ["code", "implement", "fix", "bug", "refactor", "test"])
             is_testable = any(word in content_lower for word in ["test", "verify", "check"])
 
             if is_coding and is_testable:
@@ -461,7 +438,7 @@ class MLMethod(Method):
             outcome=outcome,
             confidence=confidence,
             explanation=f"{target} determined {outcome} based on content analysis",
-            reasoning={"method": "ml_evaluation", "target": target, "content": content}
+            reasoning={"method": "ml_evaluation", "target": target, "content": content},
         )
 
     def _evaluate_features(self, context: dict) -> Decision:
@@ -473,18 +450,15 @@ class MLMethod(Method):
             return Decision(
                 outcome="no_features",
                 confidence=0.0,
-                explanation="No feature data provided for analysis"
+                explanation="No feature data provided for analysis",
             )
 
         feature_result = self.features.combined_analysis(
-            np.array(data) if not isinstance(data, np.ndarray) else data,
-            store=False
+            np.array(data) if not isinstance(data, np.ndarray) else data, store=False
         )
 
         variance = (
-            feature_result.pca_variance_explained.tolist()
-            if feature_result.pca_variance_explained.size > 0
-            else []
+            feature_result.pca_variance_explained.tolist() if feature_result.pca_variance_explained.size > 0 else []
         )
 
         return Decision(
@@ -492,7 +466,7 @@ class MLMethod(Method):
             confidence=0.8,
             explanation=f"Analyzed {len(feature_list)} features using PCA/t-SNE",
             reasoning={"method": "ml_features", "n_features": len(feature_list)},
-            metadata={"pca_variance_explained": variance}
+            metadata={"pca_variance_explained": variance},
         )
 
 

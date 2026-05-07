@@ -11,54 +11,28 @@
     security: seclvl2
     <(WT)>: -32
 """
+
 # -*- coding: utf-8 -*
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
 from typing import List, Dict, Any, Optional, Callable
-from abc import ABC, abstractmethod
+
 # ======================================3rd Party Library Modules=====================================================||
 
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
 from kahndor.logma import Logma
+from mindot.models import Method, Decision, Model
+from mindot.engines import DecisionEngine, DecisionRouterEngine
 
 # ====================================================================================================================||
-here = join(dirname(__file__), '')  # ||
+here = join(dirname(__file__), "")  # ||
 log = True
 logma = Logma(__name__)
 
 # ====================================================================================================================||
-pxcfg = join(here, '_data_', 'mindot.yaml')
-
-
-class Model(ABC):
-    """
-    Base class for models that provide data or predictions for decision making.
-    """
-
-    def __init__(self, name: str):
-        self.name = name
-
-    @abstractmethod
-    def predict(self, input_data: Any) -> Any:
-        pass
-
-
-class Method(ABC):
-    """
-    Base class for decision-making methods.
-    Methods use models to evaluate options and make decisions.
-    """
-
-    def __init__(self, name: str, models: Optional[List[Model]] = None):
-        self.name = name
-        self.models = models or []
-
-    @abstractmethod
-    def evaluate(self, context: Dict[str, Any]) -> Any:
-        pass
-
+pxcfg = join(here, "_data_", "mindot.yaml")
 
 
 class MindOT(object):
@@ -79,7 +53,7 @@ class MindOT(object):
     def get_decision_engine(self, name: str):
         """"""
 
-    def select_decision_engine(self, name: str=None):
+    def select_decision_engine(self, name: str = None):
         """"""
         if name is None:
             engine = self._decide_decision_engine()
@@ -96,6 +70,7 @@ class MindOT(object):
         """"""
         decision = self.run_decision_engine(DecisionRouterEngine(context=context))
         return decision
+
 
 # ====================================================================================================================||
 
