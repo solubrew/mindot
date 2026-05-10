@@ -15,8 +15,12 @@
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
+from enum import Enum
+from typing import Dict, Any, List, Optional
+from datetime import datetime
 
 # ======================================3rd Party Library Modules=====================================================||
+from pydantic import BaseModel, Field
 
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
@@ -57,6 +61,16 @@ class DecisionOption(BaseModel):
     name: str
     value: Any  # The actual value/option
     metadata: Dict[str, Any] = Field(default_factory=dict)
+
+
+class Decision(BaseModel):
+    """A decision made in a workflow."""
+
+    type: DecisionType
+    options: List[Dict[str, Any]]
+    criteria: List[DecisionCriterion]
+    selected_option: Optional[Dict[str, Any]] = None
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
 
 
 class DecisionContext(BaseModel):

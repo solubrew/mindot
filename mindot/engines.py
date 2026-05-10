@@ -19,8 +19,7 @@
 # -*- coding: utf-8 -*
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
-import datetime as dt
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List, Callable
 from dataclasses import dataclass, field
 import random
 from enum import Enum
@@ -33,6 +32,10 @@ import pandas_ta as ta
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
 from kahndor.logma import Logma
+from mindot.models import Method
+from mindot.schema import Decision
+from mindot.decisions import DecisionCriterion
+from metrologic.models import MetrologicModel
 
 # ====================================================================================================================||
 here = join(dirname(__file__), "")  # ||
@@ -527,41 +530,6 @@ class SimpleDecisionMethod(Method):
         return "undecided"
 
 
-class Decision:
-    """
-    Represents a decision result, including the outcome, reasoning, confidence, and explanation.
-    """
-
-    def __init__(
-        self,
-        outcome: Any,
-        confidence: float = 1.0,
-        explanation: str = "",
-        reasoning: Optional[Dict[str, Any]] = None,
-        metadata: Optional[Dict[str, Any]] = None,
-    ):
-        self.outcome = outcome
-        self.confidence = confidence
-        self.explanation = explanation
-        self.reasoning = reasoning or {}
-        self.metadata = metadata or {}
-
-    def to_dict(self) -> Dict[str, Any]:
-        """
-        Returns a dictionary representation of the decision, suitable for agent memory injection.
-        """
-        return {
-            "outcome": self.outcome,
-            "confidence": self.confidence,
-            "explanation": self.explanation,
-            "reasoning": self.reasoning,
-            "metadata": self.metadata,
-        }
-
-    def __repr__(self):
-        return f"Decision(outcome={self.outcome}, confidence={self.confidence}, explanation='{self.explanation}', reasoning={self.reasoning}, metadata={self.metadata})"
-
-
 class DecisionEngine(object):
     """"""
 
@@ -630,7 +598,7 @@ class DecisionRouterEngine(DecisionEngine):
         decision = self._evaluate(score, self.options)
         return Decision(decision, confidence=0.1, explanation="DecisionRouterEngine")
 
-    def initialize_criteria(self, criteria: List[DecisionCriteria]):
+    def initialize_criteria(self, criteria: List[DecisionCriterion]):
         """"""
         self.criteria = criteria
 
@@ -640,9 +608,9 @@ class DecisionRouterEngine(DecisionEngine):
         """
         self.options = options or self.config.get("options")
 
-    def _check_criterion(self, DecisionCriteria, context: Dict[str, Any]):
+    def _check_criterion(self, DecisionCriterion, context: Dict[str, Any]):
         """"""
-        return DecisionCriteria.check_condition(context)
+        return DecisionCriterion.check_condition(context)
 
     def _evaluate(self, score: Dict[str, float], options: Dict[str, DecisionEngine]) -> Decision:
         """"""

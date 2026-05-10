@@ -39,7 +39,7 @@ from sklearn.manifold import TSNE
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
 from kahndor.logma import Logma
-from mindot.engines import Decision, DecisionEngine
+from mindot.schema import Decision
 
 # ====================================================================================================================||
 here = join(dirname(__file__), "")  # ||
