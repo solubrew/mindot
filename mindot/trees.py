@@ -10,11 +10,12 @@
 	security: seclvl2
 	<(WT)>: -32
 """
-# -*- coding: utf-8 -*
+# -*- coding: utf-8 -*-
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
 from typing import List, Dict, Any, Optional, Callable
+
 # ======================================3rd Party Library Modules=====================================================||
 
 # ======================================Solutions Brewer Library Modules==============================================||
@@ -33,16 +34,19 @@ class DecisionNode:
     """
     A node in a decision tree.
     """
-    def __init__(self, name: str, 
-                 condition: Optional[Callable[[Dict[str, Any]], bool]] = None,
-                 outcome: Optional[Any] = None,
-                 children: Optional[List['DecisionNode']] = None,
-                 explanation: str = ""):
-        self.name = name
-        self.condition = condition
-        self.outcome = outcome
-        self.children = children or []
-        self.explanation = explanation
+    def __init__(
+        self,
+        name: str,
+        condition: Optional[Callable[[Dict[str, Any]], bool]] = None,
+        outcome: Optional[Any] = None,
+        children: Optional[List['DecisionNode']] = None,
+        explanation: str = ""
+    ) -> None:
+        self.name: str = name
+        self.condition: Optional[Callable[[Dict[str, Any]], bool]] = condition
+        self.outcome: Optional[Any] = outcome
+        self.children: List['DecisionNode'] = children or []
+        self.explanation: str = explanation
 
     def evaluate(self, context: Dict[str, Any], path: List[str]) -> Optional[Decision]:
         path.append(self.name)
@@ -66,12 +70,12 @@ class DecisionTree(Method):
     """
     Decision Trees - Visual flowchart reasoning.
     """
-    def __init__(self, name: str, root: DecisionNode):
+    def __init__(self, name: str, root: DecisionNode) -> None:
         super().__init__(name)
-        self.root = root
+        self.root: DecisionNode = root
 
     def evaluate(self, context: Dict[str, Any]) -> Decision:
-        path = []
+        path: List[str] = []
         result = self.root.evaluate(context, path)
         if result:
             return result

@@ -15,7 +15,7 @@
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
 # ======================================3rd Party Library Modules=====================================================||
 
@@ -44,12 +44,12 @@ class Decision:
         explanation: str = "",
         reasoning: Optional[Dict[str, Any]] = None,
         metadata: Optional[Dict[str, Any]] = None,
-    ):
-        self.outcome = outcome
-        self.confidence = confidence
-        self.explanation = explanation
-        self.reasoning = reasoning or {}
-        self.metadata = metadata or {}
+    ) -> None:
+        self.outcome: Any = outcome
+        self.confidence: float = confidence
+        self.explanation: str = explanation
+        self.reasoning: Dict[str, Any] = reasoning or {}
+        self.metadata: Dict[str, Any] = metadata or {}
 
     def to_dict(self) -> Dict[str, Any]:
         """
@@ -63,8 +63,11 @@ class Decision:
             "metadata": self.metadata,
         }
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Decision(outcome={self.outcome}, confidence={self.confidence}, explanation='{self.explanation}', reasoning={self.reasoning}, metadata={self.metadata})"
+
+
+__all__ = ["Decision"]
 
 
 # ====================================================================================================================||

@@ -10,7 +10,7 @@
 	security: seclvl2
 	<(WT)>: -32
 """
-# -*- coding: utf-8 -*
+# -*- coding: utf-8 -*-
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
@@ -33,17 +33,22 @@ class StakeholderApproval(Method):
     """
     Stakeholder Input - Human-in-the-loop approval gates.
     """
-    def __init__(self, name: str, stakeholder_name: str, base_method: Optional[Method] = None):
+    def __init__(
+        self,
+        name: str,
+        stakeholder_name: str,
+        base_method: Optional[Method] = None
+    ) -> None:
         super().__init__(name)
-        self.stakeholder_name = stakeholder_name
-        self.base_method = base_method
+        self.stakeholder_name: str = stakeholder_name
+        self.base_method: Optional[Method] = base_method
 
     def evaluate(self, context: Dict[str, Any]) -> Decision:
         """
         Check if approval exists in context.
         context['approvals'][stakeholder_name] -> bool/status
         """
-        approvals = context.get("approvals", {})
+        approvals: Dict[str, Any] = context.get("approvals", {})
         approval_status = approvals.get(self.stakeholder_name)
 
         if approval_status is True:

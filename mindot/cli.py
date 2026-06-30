@@ -11,10 +11,10 @@
 	security: seclvl2
 	<(WT)>: -32
 """
-# -*- coding: utf-8 -*
+# -*- coding: utf-8 -*-
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
-import datetime as dt
+from typing import Any
 import argparse
 import sys
 
@@ -23,16 +23,7 @@ import sys
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
 from kahndor.logma import Logma
-from mindot import advanced
-from mindot import bayesian
-from mindot import learning
-from mindot import mcda
-from mindot import methods
-from mindot import models
-from mindot import rules
-from mindot import simulation
-from mindot import stakeholder
-from mindot import trees
+
 # ====================================================================================================================||
 here = join(dirname(__file__), '')  # ||
 log = True
@@ -41,67 +32,67 @@ logma = Logma(__name__)
 # ====================================================================================================================||
 pxcfg = join(here, '_data_', '.yaml')
 
-def cmd_advanced(args):
+def cmd_advanced(args: argparse.Namespace) -> int:
     """Run advanced analysis."""
     logma.info("Running advanced analysis...")
     return 0
 
 
-def cmd_bayesian(args):
+def cmd_bayesian(args: argparse.Namespace) -> int:
     """Run Bayesian inference."""
     logma.info(f"Running Bayesian inference with {args.samples} samples...")
     return 0
 
 
-def cmd_learning(args):
+def cmd_learning(args: argparse.Namespace) -> int:
     """Learning module."""
     logma.info("Learning module...")
     return 0
 
 
-def cmd_mcda(args):
+def cmd_mcda(args: argparse.Namespace) -> int:
     """Multi-criteria decision analysis."""
     logma.info(f"MCDA analysis: {args.criteria} criteria...")
     return 0
 
 
-def cmd_methods(args):
+def cmd_methods(args: argparse.Namespace) -> int:
     """Methods module."""
     logma.info("Methods module...")
     return 0
 
 
-def cmd_models(args):
+def cmd_models(args: argparse.Namespace) -> int:
     """Models module."""
     logma.info("Models module...")
     return 0
 
 
-def cmd_rules(args):
+def cmd_rules(args: argparse.Namespace) -> int:
     """Rules engine."""
     logma.info("Rules engine...")
     return 0
 
 
-def cmd_simulation(args):
+def cmd_simulation(args: argparse.Namespace) -> int:
     """Simulation module."""
     logma.info(f"Running simulation: {args.steps} steps...")
     return 0
 
 
-def cmd_stakeholder(args):
+def cmd_stakeholder(args: argparse.Namespace) -> int:
     """Stakeholder analysis."""
     logma.info("Stakeholder analysis...")
     return 0
 
 
-def cmd_trees(args):
+def cmd_trees(args: argparse.Namespace) -> int:
     """Tree operations."""
     logma.info("Tree operations...")
     return 0
 
 
-def main():
+def main() -> int:
     """Main CLI entry point."""
     parser = argparse.ArgumentParser(
         description="MindOT - Mind Operating Technology",

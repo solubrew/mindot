@@ -10,7 +10,7 @@
 	security: seclvl2
 	<(WT)>: -32
 """
-# -*- coding: utf-8 -*
+# -*- coding: utf-8 -*-
 # ======================================Standard Library Modules======================================================||
 from os.path import abspath, dirname, join
 import datetime as dt
@@ -23,7 +23,8 @@ import pandas as pd
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
 from kahndor.logma import Logma
-from mindot.mindot import Method, Decision
+from mindot.decisions import Decision, DecisionCriterion
+from mindot.learning import LearningLoop
 
 # ====================================================================================================================||
 here = join(dirname(__file__), '')  # ||
@@ -33,13 +34,19 @@ logma = Logma(__name__)
 # ====================================================================================================================||
 pxcfg = join(here, '_data_', 'bayesian.yaml')
 
-class BayesianNetwork(Method):
+
+class BayesianNetwork(DecisionCriterion):
     """
     Bayesian Networks - Probabilistic inference (simplified).
     Uses a mapping of conditions to probabilities of outcomes.
     """
-    def __init__(self, name: str, conditional_probs: Dict[str, Dict[Any, float]]):
-        super().__init__(name)
+
+    def __init__(
+        self,
+        name: str,
+        conditional_probs: Dict[str, Dict[Any, float]],
+    ) -> None:
+        super().__init__(id=name, description="Bayesian Network")
         self.conditional_probs = conditional_probs
 
     def evaluate(self, context: Dict[str, Any]) -> Decision:
@@ -48,26 +55,28 @@ class BayesianNetwork(Method):
             "evidence_key": { "outcome_a": 0.8, "outcome_b": 0.2 }
         }
         """
-        total_probs = {}
+        total_probs: Dict[str, float] = {}
         found_evidence = False
 
         for key, probs in self.conditional_probs.items():
             if key in context:
                 found_evidence = True
                 evidence_val = context[key]
-                # If we have nested mapping for evidence value
                 if isinstance(probs.get(evidence_val), dict):
                     effect = probs[evidence_val]
                 else:
-                    effect = probs # Use the probs directly if evidence is just presence
+                    effect = probs
 
                 for outcome, p in effect.items():
                     total_probs[outcome] = total_probs.get(outcome, 0.0) + p
 
         if not found_evidence:
-            return Decision(outcome=None, confidence=0.0, explanation="No evidence for Bayesian inference.")
+            return Decision(
+                outcome=None,
+                confidence=0.0,
+                explanation="No evidence for Bayesian inference.",
+            )
 
-        # Normalize and find max
         best_outcome = max(total_probs, key=total_probs.get)
         confidence = total_probs[best_outcome] / sum(total_probs.values())
 
@@ -75,76 +84,102 @@ class BayesianNetwork(Method):
             outcome=best_outcome,
             confidence=confidence,
             explanation=f"Probabilistic inference suggests {best_outcome} with {confidence:.2%} confidence.",
-            reasoning={"probabilities": total_probs}
+            reasoning={"probabilities": total_probs},
         )
 
-class StatisticalAnalyzer:
+
+class OptionWeigher(DecisionCriterion):
     """
-    Statistical Analysis for MindOT Decision Engine.
-
-    Provides statistical computations using pandas/numpy.
+    Multi-criteria decision analysis (MCDA) - weighted scoring across dimensions.
     """
 
-    def __init__(self):
-        self._stats_cache: dict = {}
+    def __init__(
+        self,
+        name: str,
+        criteria_weights: Dict[str, float],
+        learning_loop: Optional[LearningLoop] = None,
+    ) -> None:
+        super().__init__(id=name, description="Option Weigher")
+        self.criteria_weights = criteria_weights
+        self.learning_loop = learning_loop
 
-    def compute_statistics(
-            self,
-            data: np.ndarray,
-            store: bool = True
-    ) -> dict:
+    def _get_adjusted_weights(self) -> Dict[str, float]:
         """
-        Compute basic statistics on data.
+        Adjust criteria weights based on past success/failure from LearningLoop.
         """
-        arr = np.array(data)
+        if not self.learning_loop:
+            return self.criteria_weights
 
-        stats = {
-            "mean": float(np.mean(arr)),
-            "std": float(np.std(arr)),
-            "min": float(np.min(arr)),
-            "max": float(np.max(arr)),
-            "median": float(np.median(arr)),
-            "cv": float(np.std(arr) / np.mean(arr)) if np.mean(arr) != 0 else 0.0,
-            "q25": float(np.percentile(arr, 25)),
-            "q75": float(np.percentile(arr, 75)),
-            "n": len(arr)
-        }
+        metrics = self.learning_loop.get_performance_metrics()
+        if metrics.get("status") == "No data":
+            return self.criteria_weights
 
-        if store:
-            self._stats_cache["statistics"] = stats
+        adjusted_weights = self.criteria_weights.copy()
 
-        return stats
+        completed = [h for h in self.learning_loop.history if h["feedback"] is not None]
+        if len(completed) < 5:
+            return adjusted_weights
 
-    def compute_returns(
-            self,
-            prices: pd.Series,
-            store: bool = True
-    ) -> pd.Series:
+        for criterion in adjusted_weights:
+            success_values: List[float] = []
+            failure_values: List[float] = []
+            for entry in completed:
+                success = entry["feedback"].get("success", False)
+                outcome = entry["decision"].get("outcome")
+                if isinstance(outcome, dict):
+                    val = outcome.get(criterion, 0.0)
+                    if success:
+                        success_values.append(val)
+                    else:
+                        failure_values.append(val)
+
+            if success_values and failure_values:
+                avg_success_val = sum(success_values) / len(success_values)
+                avg_failure_val = sum(failure_values) / len(failure_values)
+
+                if avg_success_val > avg_failure_val:
+                    adjusted_weights[criterion] *= 1.1
+                elif avg_success_val < avg_failure_val:
+                    adjusted_weights[criterion] *= 0.9
+
+        return adjusted_weights
+
+    def evaluate(self, context: Dict[str, Any]) -> Decision:
         """
-        Compute returns from prices.
+        Expects context to have 'options', where each option is a dict of criteria values.
         """
-        returns = prices.pct_change().dropna()
+        options = context.get("options", [])
+        if not options:
+            return Decision(outcome=None, confidence=0.0, explanation="No options provided.")
 
-        if store:
-            self._stats_cache["returns"] = returns.to_dict()
+        weights = self._get_adjusted_weights()
 
-        return returns
+        scores: List[tuple[Dict[str, Any], float]] = []
+        for option in options:
+            score = 0.0
+            for criterion, weight in weights.items():
+                value = option.get(criterion, 0.0)
+                score += value * weight
+            scores.append((option, score))
 
-    def compute_volatility(
-            self,
-            returns: pd.Series,
-            window: int = 20,
-            store: bool = True
-    ) -> pd.Series:
-        """
-        Compute rolling volatility (annualised).
-        """
-        volatility = returns.rolling(window=window).std() * np.sqrt(252)
+        scores.sort(key=lambda x: x[1], reverse=True)
+        best_option, best_score = scores[0]
 
-        if store:
-            self._stats_cache["volatility"] = volatility.to_dict()
+        explanation = f"Selected {best_option.get('name', 'unknown')} with a score of {best_score:.2f}."
+        reasoning = {"scores": {opt.get("name", "unknown"): s for opt, s in scores}, "applied_weights": weights}
 
-        return volatility
+        avg_score = sum(s for _, s in scores) / len(scores) if scores else 0
+        confidence = (best_score / avg_score) - 1.0 if avg_score > 0 else 1.0
+        confidence = min(max(confidence, 0.0), 1.0)
+
+        return Decision(
+            outcome=best_option,
+            confidence=confidence,
+            explanation=explanation,
+            reasoning=reasoning,
+            metadata={"using_experience_weights": self.learning_loop is not None},
+        )
+
 
 # ====================================================================================================================||
 
