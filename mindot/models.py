@@ -182,7 +182,7 @@ class MLEvaluator:
             if y_pred_proba.ndim == 2:
                 return roc_auc_score(y_true, y_pred_proba[:, 1])
             return roc_auc_score(y_true, y_pred_proba)
-        except (ValueError, Exception):
+        except (ValueError, TypeError):
             return 0.0
 
     def _calc_logloss(self, y_true: np.ndarray, y_pred_proba: np.ndarray) -> float:
@@ -190,25 +190,25 @@ class MLEvaluator:
             if y_pred_proba is None:
                 return float("inf")
             return log_loss(y_true, y_pred_proba)
-        except (ValueError, Exception):
+        except (ValueError, TypeError):
             return float("inf")
 
     def _calc_precision(self, y_true: np.ndarray, y_pred: np.ndarray) -> float:
         try:
             return precision_score(y_true, y_pred, zero_division=0)
-        except Exception:
+        except (ValueError, TypeError):
             return 0.0
 
     def _calc_recall(self, y_true: np.ndarray, y_pred: np.ndarray) -> float:
         try:
             return recall_score(y_true, y_pred, zero_division=0)
-        except Exception:
+        except (ValueError, TypeError):
             return 0.0
 
     def _calc_f1(self, y_true: np.ndarray, y_pred: np.ndarray) -> float:
         try:
             return f1_score(y_true, y_pred, zero_division=0)
-        except Exception:
+        except (ValueError, TypeError):
             return 0.0
 
     def get_cached_result(self, key: str) -> Optional[Any]:

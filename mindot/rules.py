@@ -273,7 +273,7 @@ class TriggerEngine:
 
             logma.info(f"Loaded {len(glain_rules)} trigger rules from Glain")
 
-        except Exception as e:
+        except (ValueError, KeyError, TypeError) as e:
             logger.warning(f"Failed to load rules from Glain: {e}")
 
     def _parse_glain_rules(self, glain_result: Any) -> list[TriggerRule]:
@@ -299,7 +299,7 @@ class TriggerEngine:
                     if "rules" in data:
                         for rule_data in data["rules"]:
                             rules.append(TriggerRule.from_dict(rule_data))
-        except (json.JSONDecodeError, Exception):
+        except (json.JSONDecodeError, ValueError, KeyError, TypeError):
             pass
 
         # Also check for YAML-like format with "name:" patterns
@@ -343,7 +343,7 @@ class TriggerEngine:
                 if current_rule and "name" in current_rule:
                     rules.append(TriggerRule.from_dict(current_rule))
 
-            except Exception as e:
+            except (ValueError, json.JSONDecodeError, KeyError, TypeError) as e:
                 logger.warning(f"Failed to parse YAML-like rules from Glain: {e}")
 
         return rules
@@ -470,7 +470,7 @@ class TriggerEngine:
             logma.info(f"Persisted trigger rule '{rule.name}' to Glain")
             return True
 
-        except Exception as e:
+        except (ValueError, KeyError, TypeError) as e:
             logger.error(f"Failed to persist rule to Glain: {e}")
             return False
 
@@ -485,7 +485,7 @@ class TriggerEngine:
                 use_hybrid=True,
             )
             return self._parse_glain_rules(result)
-        except Exception:
+        except (ValueError, TypeError):
             return []
 
     def remove_rule_from_glain(self, rule_name: str) -> bool:
@@ -528,7 +528,7 @@ class TriggerEngine:
 
             return True
 
-        except Exception as e:
+        except (ValueError, TypeError) as e:
             logger.error(f"Failed to remove rule from Glain: {e}")
             return False
 

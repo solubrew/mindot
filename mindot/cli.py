@@ -43,61 +43,61 @@ pxcfg = join(here, '_data_', '.yaml')
 
 def cmd_advanced(args):
     """Run advanced analysis."""
-    print("Running advanced analysis...")
+    logma.info("Running advanced analysis...")
     return 0
 
 
 def cmd_bayesian(args):
     """Run Bayesian inference."""
-    print(f"Running Bayesian inference with {args.samples} samples...")
+    logma.info(f"Running Bayesian inference with {args.samples} samples...")
     return 0
 
 
 def cmd_learning(args):
     """Learning module."""
-    print("Learning module...")
+    logma.info("Learning module...")
     return 0
 
 
 def cmd_mcda(args):
     """Multi-criteria decision analysis."""
-    print(f"MCDA analysis: {args.criteria} criteria...")
+    logma.info(f"MCDA analysis: {args.criteria} criteria...")
     return 0
 
 
 def cmd_methods(args):
     """Methods module."""
-    print("Methods module...")
+    logma.info("Methods module...")
     return 0
 
 
 def cmd_models(args):
     """Models module."""
-    print("Models module...")
+    logma.info("Models module...")
     return 0
 
 
 def cmd_rules(args):
     """Rules engine."""
-    print("Rules engine...")
+    logma.info("Rules engine...")
     return 0
 
 
 def cmd_simulation(args):
     """Simulation module."""
-    print(f"Running simulation: {args.steps} steps...")
+    logma.info(f"Running simulation: {args.steps} steps...")
     return 0
 
 
 def cmd_stakeholder(args):
     """Stakeholder analysis."""
-    print("Stakeholder analysis...")
+    logma.info("Stakeholder analysis...")
     return 0
 
 
 def cmd_trees(args):
     """Tree operations."""
-    print("Tree operations...")
+    logma.info("Tree operations...")
     return 0
 
 
@@ -114,10 +114,10 @@ def main():
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
         help="Logging level"
     )
-    
+
     # Create subparsers for each module
     subparsers = parser.add_subparsers(title="commands", description="Available commands")
-    
+
     # advanced command
     advanced_parser = subparsers.add_parser("advanced", help="Run advanced analysis")
     advanced_parser.set_defaults(func=cmd_advanced)
@@ -160,9 +160,9 @@ def main():
     # trees command
     trees_parser = subparsers.add_parser("trees", help="Tree operations")
     trees_parser.set_defaults(func=cmd_trees)
-    
+
     args = parser.parse_args()
-    
+
     if hasattr(args, 'func'):
         return args.func(args)
     else:

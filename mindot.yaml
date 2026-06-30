@@ -17,3 +17,19 @@ analysis:
   check_dependencies: true
   validate_structure: true
   require_tests: false
+
+# Agent awareness configuration
+agent_awareness:
+  enabled: true
+  agents:
+    - name: senbot
+      role: primary_assistant
+      enabled: true
+    - name: orin
+      role: analyzer
+      enabled: true
+    - name: morg
+      role: developer
+      enabled: true
+  context_sharing: true
+  decision_support: true
