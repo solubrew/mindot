@@ -33,7 +33,7 @@ import pandas_ta as ta
 from kahndor import kahndor
 from kahndor.logma import Logma
 from mindot.models import Method
-from mindot.schema import Decision
+from mindot.mindot import Decision
 from mindot.decisions import DecisionCriterion
 from metrologic.models import MetrologicModel
 

@@ -23,7 +23,8 @@ import pandas as pd
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
 from kahndor.logma import Logma
-from mindot.decisions import Decision, DecisionCriterion
+from mindot.decisions import DecisionCriterion
+from mindot.mindot import Decision
 from mindot.learning import LearningLoop
 
 # ====================================================================================================================||

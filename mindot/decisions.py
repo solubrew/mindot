@@ -31,41 +31,6 @@ logma = Logma(__name__)
 pxcfg = join(here, '_data_', '.yaml')
 
 
-class Decision:
-    """
-    Represents a decision result, including the outcome, reasoning, confidence, and explanation.
-    """
-
-    def __init__(
-        self,
-        outcome: Any,
-        confidence: float = 1.0,
-        explanation: str = "",
-        reasoning: Optional[Dict[str, Any]] = None,
-        metadata: Optional[Dict[str, Any]] = None,
-    ) -> None:
-        self.outcome = outcome
-        self.confidence = confidence
-        self.explanation = explanation
-        self.reasoning = reasoning or {}
-        self.metadata = metadata or {}
-
-    def to_dict(self) -> Dict[str, Any]:
-        """
-        Returns a dictionary representation of the decision, suitable for agent memory injection.
-        """
-        return {
-            "outcome": self.outcome,
-            "confidence": self.confidence,
-            "explanation": self.explanation,
-            "reasoning": self.reasoning,
-            "metadata": self.metadata,
-        }
-
-    def __repr__(self) -> str:
-        return f"Decision(outcome={self.outcome}, confidence={self.confidence}, explanation='{self.explanation}', reasoning={self.reasoning}, metadata={self.metadata})"
-
-
 class DecisionCriterion:
     """
     Represents a decision criterion with condition and evaluation logic.
