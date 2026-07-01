@@ -31,6 +31,46 @@ logma = Logma(__name__)
 pxcfg = join(here, '_data_', '.yaml')
 
 
+class Decision(object):
+    """"""
+    def __init__(self, cfg=None):
+        """"""
+        self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
+
+
+
+class DecisionContext(object):
+    """"""
+    def __init__(self, cfg=None):
+        """"""
+        self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
+
+
+class DecisionOption(object):
+    """"""
+    def __init__(self, cfg=None):
+        """"""
+        self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
+
+class DecisionResult(object):
+    """"""
+    def __init__(self, cfg=None):
+        """"""
+        self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
+
+
+class DecisionTracking(object):
+    """"""
+    def __init__(self, cfg=None):
+        """"""
+        self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
+
+class DecisionType(object):
+    """"""
+    def __init__(self, cfg=None):
+        """"""
+        self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
+
 class DecisionCriterion:
     """
     Represents a decision criterion with condition and evaluation logic.
