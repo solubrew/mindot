@@ -37,12 +37,20 @@ class Decision(object):
         """"""
         self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
 
+
+
 class DecisionContext(object):
     """"""
     def __init__(self, cfg=None):
         """"""
         self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
 
+
+class DecisionOption(object):
+    """"""
+    def __init__(self, cfg=None):
+        """"""
+        self.config = kahndor.Instruct(PXCFG).select("Decision").override(cfg)
 
 class DecisionResult(object):
     """"""
