@@ -2,9 +2,40 @@
 
 __version__ = "0.1.0"
 
-from .mindot import Decision, DecisionCriterion, Method
+# Canonical classes from mindot.mindot (Phase 1 home)
+from mindot.mindot import (
+    Decision,
+    DecisionCriterion,
+    MindOT,
+    Model,
+    Method,
+)
 
-__all__ = ["Decision", "DecisionCriterion", "Method", "__version__"]
+# Decision classes from mindot.decisions (Phase 4A — wired to engines)
+from mindot.decisions import (
+    DecisionContext,
+    DecisionOption,
+    DecisionResult,
+    DecisionTracking,
+    DecisionType,
+)
 
-from .mindot import Decision, DecisionCriterion
-__all__ = ["Decision", "DecisionCriterion", "__version__"]
+# Supporting classes
+from mindot.models import MLMethod
+
+__all__ = [
+    "__version__",
+    # core
+    "Decision",
+    "DecisionCriterion",
+    "DecisionContext",
+    "DecisionOption",
+    "DecisionResult",
+    "DecisionTracking",
+    "DecisionType",
+    # engines
+    "MindOT",
+    "Method",
+    "Model",
+    "MLMethod",
+]

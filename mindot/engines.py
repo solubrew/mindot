@@ -32,10 +32,17 @@ import pandas_ta as ta
 # ======================================Solutions Brewer Library Modules==============================================||
 from kahndor import kahndor
 from kahndor.logma import Logma
-from mindot.models import Method
+from mindot.models import Method, MLMethod
 from mindot.mindot import Decision
 from mindot.decisions import DecisionCriterion
 from metrologic.models import MetrologicModel
+
+# Check pandas_ta availability
+try:
+    import pandas_ta
+    PANDAS_TA_AVAILABLE = True
+except ImportError:
+    PANDAS_TA_AVAILABLE = False
 
 # ====================================================================================================================||
 here = join(dirname(__file__), "")  # ||
@@ -88,7 +95,6 @@ class AdvancedDecisionMethod(Method):
         super().__init__(name=name, models=models)
         self.ml = MLMethod()
         self.metrologic = MetrologicMethod()
-        self.stats = StatisticalAnalyzer()
 
     def evaluate(self, context: dict) -> Decision:
         """
