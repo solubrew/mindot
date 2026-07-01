@@ -1,6 +1,6 @@
-# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@||
+
 """
----
+
 <(META)>:
         docid:
         name:
@@ -18,28 +18,26 @@
 """
 
 # -*- coding: utf-8 -*
-# ======================================Standard Library Modules======================================================||
+# ======================================Standard Library Modules======================================================
 from __future__ import annotations
 from os.path import dirname, join
 from typing import Dict, Any, List, Optional
 import re
-import json
 from dataclasses import dataclass, field
 from pathlib import Path
 import yaml
 
-# ======================================3rd Party Library Modules=====================================================||
-
-# ======================================Solutions Brewer Library Modules==============================================||
+# ======================================3rd Party Library Modules=====================================================
+# ======================================Solutions Brewer Library Modules==============================================
 from kahndor.logma import Logma
 from mindot.mindot import Method, Decision
 
-# ====================================================================================================================||
-here = join(dirname(__file__), "")  # ||
+
+here = join(dirname(__file__), "")  
 log = True
 logma = Logma(__name__)
 
-# ====================================================================================================================||
+
 pxcfg = join(here, "_data_", ".yaml")
 
 
@@ -117,7 +115,7 @@ class TriggerRule:
                         whitelist_match = True
                         break
                 except re.error:
-                    logger.warning(f"Invalid regex pattern: {pattern}")
+                    logma.warning(f"Invalid regex pattern: {pattern}")
             else:
                 if pattern_check in text_to_check:
                     whitelist_match = True
@@ -141,7 +139,7 @@ class TriggerRule:
                         blacklist_match = True
                         break
                 except re.error:
-                    logger.warning(f"Invalid regex pattern: {pattern}")
+                    logma.warning(f"Invalid regex pattern: {pattern}")
             else:
                 if pattern_check in text_to_check:
                     blacklist_match = True
@@ -225,7 +223,7 @@ class TriggerEngine:
         path = Path(config_path)
 
         if not path.exists():
-            logger.warning(f"Trigger config not found: {config_path}")
+            logma.warning(f"Trigger config not found: {config_path}")
             return
 
         with open(path, "r") as f:
@@ -250,7 +248,7 @@ class TriggerEngine:
     def _load_rules_from_glain(self) -> None:
         """Load trigger rules from Glain knowledge base."""
         if not self._glain:
-            logger.debug("No Glain engine configured, skipping Glain rule loading")
+            logma.debug("No Glain engine configured, skipping Glain rule loading")
             return
 
         try:
@@ -270,7 +268,7 @@ class TriggerEngine:
             logma.info(f"Loaded {len(glain_rules)} trigger rules from Glain")
 
         except (ValueError, KeyError, TypeError) as e:
-            logger.warning(f"Failed to load rules from Glain: {e}")
+            logma.warning(f"Failed to load rules from Glain: {e}")
 
     def _parse_glain_rules(self, glain_result: Any) -> list[TriggerRule]:
         """Parse trigger rules from Glain query result."""
@@ -281,7 +279,6 @@ class TriggerEngine:
 
         # Look for rule patterns in the result
         # Format expected: YAML-like or JSON-like structure
-        import json
 
         # Try to extract JSON from result
         try:
@@ -340,7 +337,7 @@ class TriggerEngine:
                     rules.append(TriggerRule.from_dict(current_rule))
 
             except (ValueError, json.JSONDecodeError, KeyError, TypeError) as e:
-                logger.warning(f"Failed to parse YAML-like rules from Glain: {e}")
+                logma.warning(f"Failed to parse YAML-like rules from Glain: {e}")
 
         return rules
 
@@ -424,7 +421,7 @@ class TriggerEngine:
             True if rule was persisted successfully
         """
         if not self._glain:
-            logger.warning("No Glain engine configured, cannot persist rule")
+            logma.warning("No Glain engine configured, cannot persist rule")
             return False
 
         return self._persist_rule_to_glain(rule)
@@ -449,8 +446,6 @@ class TriggerEngine:
             # Serialize and store in Glain
             rules_data = {"rules": [r.to_dict() for r in existing_rules]}
 
-            import json
-
             rules_json = json.dumps(rules_data, indent=2)
 
             # Add to Glain with special metadata
@@ -467,7 +462,7 @@ class TriggerEngine:
             return True
 
         except (ValueError, KeyError, TypeError) as e:
-            logger.error(f"Failed to persist rule to Glain: {e}")
+            logma.error(f"Failed to persist rule to Glain: {e}")
             return False
 
     def _get_all_glain_rules(self) -> list[TriggerRule]:
@@ -504,8 +499,6 @@ class TriggerEngine:
             # Update Glain
             rules_data = {"rules": [r.to_dict() for r in existing_rules]}
 
-            import json
-
             rules_json = json.dumps(rules_data, indent=2)
 
             self._glain.add_context(
@@ -525,7 +518,7 @@ class TriggerEngine:
             return True
 
         except (ValueError, TypeError) as e:
-            logger.error(f"Failed to remove rule from Glain: {e}")
+            logma.error(f"Failed to remove rule from Glain: {e}")
             return False
 
     def reload_glain_rules(self) -> int:
@@ -772,35 +765,6 @@ def check_trigger_search(text: str) -> tuple[bool, Optional[str]]:
 
 
 # Trigger integration methods
-def check_trigger_ingest(text: str) -> tuple[bool, Optional[str]]:
-    """
-    Check if text should trigger automatic ingestion.
-
-    Args:
-        text: Text to check against trigger rules
-
-    Returns:
-        tuple: (should_ingest, triggered_rule_name)
-    """
-    engine = get_trigger_engine()
-    return engine.check_ingest(text)
-
-
-def check_trigger_search(text: str) -> tuple[bool, Optional[str]]:
-    """
-    Check if text should trigger context search.
-
-    Args:
-        text: Text to check against trigger rules
-
-    Returns:
-        tuple: (should_search, triggered_rule_name)
-    """
-    engine = get_trigger_engine()
-    return engine.check_search(text)
-
-
-# Agent tool functions for managing trigger rules
 def add_trigger_rule_to_glain(
     name: str,
     trigger_on: list[str],
@@ -828,7 +792,7 @@ def add_trigger_rule_to_glain(
     Returns:
         dict with "success" and "message" keys
     """
-    from ladyol.prompts.triggers import create_trigger_rule, TriggerEngine, get_trigger_engine
+    from mindot.rules import create_trigger_rule, TriggerEngine, get_trigger_engine
 
     # Create the rule
     rule = create_trigger_rule(
@@ -876,7 +840,7 @@ def list_trigger_rules(
     Returns:
         dict with rules summary
     """
-    from ladyol.prompts.triggers import get_trigger_engine
+    from mindot.rules import get_trigger_engine
 
     if glain_engine:
         engine = get_trigger_engine(glain_engine=glain_engine)
@@ -900,7 +864,7 @@ def remove_trigger_rule_from_glain(
     Returns:
         dict with "success" and "message" keys
     """
-    from ladyol.prompts.triggers import get_trigger_engine
+    from mindot.rules import get_trigger_engine
 
     if glain_engine:
         engine = get_trigger_engine(glain_engine=glain_engine)
@@ -935,7 +899,7 @@ def reload_trigger_rules_from_glain(
     Returns:
         dict with "success", "message", and "rule_count" keys
     """
-    from ladyol.prompts.triggers import get_trigger_engine
+    from mindot.rules import get_trigger_engine
 
     if glain_engine:
         engine = get_trigger_engine(glain_engine=glain_engine)
@@ -951,6 +915,3 @@ def reload_trigger_rules_from_glain(
     }
 
 
-# ====================================================================================================================||
-
-# @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@||
