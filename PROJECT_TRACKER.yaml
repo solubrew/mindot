@@ -1,816 +1,615 @@
-agent: orin
+agent: seuss
 analysis:
   counts:
-    directories: 11
-    file_sizes:
-      mindot/__init__.py: 126
-      mindot/ab_test.py: 1038
-      mindot/advanced.py: 22584
-      mindot/bayesian.py: 1831
-      mindot/cli.py: 7649
-      mindot/core.py: 3482
-      mindot/glain.py: 2152
-      mindot/integration/__init__.py: 881
-      mindot/integration/advanced.py: 18663
-      mindot/integration/glain.py: 2099
-      mindot/integration/metrologic.py: 19525
-      mindot/integration/owl.py: 14936
-      mindot/integration/senbot.py: 2922
-      mindot/learning.py: 1456
-      mindot/logging.py: 956
-      mindot/mcda.py: 4679
-      mindot/methods.py: 710
-      mindot/metrologic.py: 18839
-      mindot/models.py: 418
-      mindot/owl.py: 22864
-      mindot/rules.py: 1251
-      mindot/senbot.py: 11839
-      mindot/simulation.py: 4400
-      mindot/stakeholder.py: 1305
-      mindot/trees.py: 1813
-      mindot_cli.py: 399
-      src/mindot/__init__.py: 1005
-      src/mindot/__main__.py: 102
-      src/mindot/cli.py: 482
-      src/mindot/logging_config.py: 763
-      test_integration.py: 1712
-      test_mindot/test_bayesian.py: 1437
-      test_mindot/test_core.py: 1170
-      test_mindot/test_features.py: 4001
-      test_mindot/test_integration.py: 2396
-      test_mindot/test_mcda.py: 1672
-      tests/__init__.py: 1087
-      tests/test_core.py: 918
-      tests/test_decomposition.py: 505
-      tests/test_evaluation.py: 353
-      tests/test_logging.py: 534
-      tests/test_mindot.py: 1977
-    files_by_type:
-      (no extension): 14
-      .TAG: 1
-      .iml: 1
-      .ini: 1
-      .md: 8
-      .py: 42
-      .toml: 1
-      .xml: 5
-      .yaml: 2
-      .yml: 1
-    per_file:
-      mindot/__init__.py:
-        class_count: 0
-        file_size: 126
-        function_count: 0
-        import_count: 1
-        word_count: 15
-      mindot/ab_test.py:
-        class_count: 1
-        file_size: 1038
-        function_count: 0
-        import_count: 3
-        word_count: 106
-      mindot/advanced.py:
-        class_count: 6
-        file_size: 22584
-        function_count: 0
-        import_count: 8
-        word_count: 1847
-      mindot/bayesian.py:
-        class_count: 1
-        file_size: 1831
-        function_count: 0
-        import_count: 2
-        word_count: 163
-      mindot/cli.py:
-        class_count: 0
-        file_size: 7649
-        function_count: 20
-        import_count: 22
-        word_count: 609
-      mindot/core.py:
-        class_count: 4
-        file_size: 3482
-        function_count: 0
-        import_count: 2
-        word_count: 327
-      mindot/glain.py:
-        class_count: 1
-        file_size: 2152
-        function_count: 0
-        import_count: 2
-        word_count: 213
-      mindot/integration/__init__.py:
-        class_count: 0
-        file_size: 881
-        function_count: 0
-        import_count: 5
-        word_count: 57
-      mindot/integration/advanced.py:
-        class_count: 3
-        file_size: 18663
-        function_count: 3
-        import_count: 3
-        word_count: 1857
-      mindot/integration/glain.py:
-        class_count: 1
-        file_size: 2099
-        function_count: 0
-        import_count: 2
-        word_count: 205
-      mindot/integration/metrologic.py:
-        class_count: 3
-        file_size: 19525
-        function_count: 3
-        import_count: 4
-        word_count: 2068
-      mindot/integration/owl.py:
-        class_count: 3
-        file_size: 14936
-        function_count: 2
-        import_count: 3
-        word_count: 1476
-      mindot/integration/senbot.py:
-        class_count: 1
-        file_size: 2922
-        function_count: 0
-        import_count: 3
-        word_count: 273
-      mindot/learning.py:
-        class_count: 1
-        file_size: 1456
-        function_count: 0
-        import_count: 2
-        word_count: 134
-      mindot/logging.py:
-        class_count: 0
-        file_size: 956
-        function_count: 1
-        import_count: 3
-        word_count: 74
-      mindot/mcda.py:
-        class_count: 1
-        file_size: 4679
-        function_count: 0
-        import_count: 3
-        word_count: 463
-      mindot/methods.py:
-        class_count: 1
-        file_size: 710
-        function_count: 0
-        import_count: 2
-        word_count: 83
-      mindot/metrologic.py:
-        class_count: 5
-        file_size: 18839
-        function_count: 0
-        import_count: 8
-        word_count: 1612
-      mindot/models.py:
-        class_count: 1
-        file_size: 418
-        function_count: 0
-        import_count: 2
-        word_count: 46
-      mindot/owl.py:
-        class_count: 5
-        file_size: 22864
-        function_count: 0
-        import_count: 4
-        word_count: 1880
-      mindot/rules.py:
-        class_count: 1
-        file_size: 1251
-        function_count: 0
-        import_count: 2
-        word_count: 118
-      mindot/senbot.py:
-        class_count: 1
-        file_size: 11839
-        function_count: 0
-        import_count: 8
-        word_count: 940
-      mindot/simulation.py:
-        class_count: 2
-        file_size: 4400
-        function_count: 0
-        import_count: 3
-        word_count: 377
-      mindot/stakeholder.py:
-        class_count: 1
-        file_size: 1305
-        function_count: 0
-        import_count: 2
-        word_count: 104
-      mindot/trees.py:
-        class_count: 2
-        file_size: 1813
-        function_count: 0
-        import_count: 2
-        word_count: 183
-      mindot_cli.py:
-        class_count: 0
-        file_size: 399
-        function_count: 1
-        import_count: 2
-        word_count: 45
-      src/mindot/__init__.py:
-        class_count: 0
-        file_size: 1005
-        function_count: 2
-        import_count: 2
-        word_count: 99
-      src/mindot/__main__.py:
-        class_count: 0
-        file_size: 102
-        function_count: 0
-        import_count: 1
-        word_count: 13
-      src/mindot/cli.py:
-        class_count: 0
-        file_size: 482
-        function_count: 1
-        import_count: 2
-        word_count: 53
-      src/mindot/logging_config.py:
-        class_count: 0
-        file_size: 763
-        function_count: 1
-        import_count: 3
-        word_count: 61
-      test_integration.py:
-        class_count: 0
-        file_size: 1712
-        function_count: 0
-        import_count: 2
-        word_count: 180
-      test_mindot/test_bayesian.py:
-        class_count: 2
-        file_size: 1437
-        function_count: 0
-        import_count: 2
-        word_count: 135
-      test_mindot/test_core.py:
-        class_count: 0
-        file_size: 1170
-        function_count: 2
-        import_count: 4
-        word_count: 105
-      test_mindot/test_features.py:
-        class_count: 0
-        file_size: 4001
-        function_count: 8
-        import_count: 9
-        word_count: 394
-      test_mindot/test_integration.py:
-        class_count: 1
-        file_size: 2396
-        function_count: 2
-        import_count: 9
-        word_count: 241
-      test_mindot/test_mcda.py:
-        class_count: 2
-        file_size: 1672
-        function_count: 0
-        import_count: 2
-        word_count: 158
-      tests/__init__.py:
-        class_count: 2
-        file_size: 1087
-        function_count: 0
-        import_count: 2
-        word_count: 103
-      tests/test_core.py:
-        class_count: 2
-        file_size: 918
-        function_count: 0
-        import_count: 2
-        word_count: 94
-      tests/test_decomposition.py:
-        class_count: 0
-        file_size: 505
-        function_count: 3
-        import_count: 2
-        word_count: 56
-      tests/test_evaluation.py:
-        class_count: 0
-        file_size: 353
-        function_count: 2
-        import_count: 2
-        word_count: 38
-      tests/test_logging.py:
-        class_count: 0
-        file_size: 534
-        function_count: 2
-        import_count: 2
-        word_count: 58
-      tests/test_mindot.py:
-        class_count: 3
-        file_size: 1977
-        function_count: 0
-        import_count: 3
-        word_count: 175
-audit_date: '1773536892.9449103'
+    files: 55
+    python_files: 25
+    python_lines: 4111
+    test_files: 10
+audit_date: '1783050003.8544347'
 dimensions:
-  agent_awareness:
+  base_class_duplication:
     details:
-      score: 0
-      status: fail
-    score: 0
-    status: fail
+      details:
+        issues: []
+        score: 100
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   changelog_tracking:
     details:
-      issues:
-      - fix: Add entries to CHANGES.md for recent changes
-        rule: 'Low changelog coverage: 38%'
-        severity: high
-        unmatched_commits:
-        - "79634bc Summary \u2022 Fixed a TypeError where OwlMethod, Metrolo"
-        - "c57e1e3 Summary \u2022 Fixed a TypeError where OwlMethod, Metrolo"
-        - c0762ee Merge remote-tracking branch 'local/morg-ws' into ga
-        - 2906f5b cleanup
-        - 072f206 Add Owl + Metrologic integration to MindOT
-      score: 40
-      status: partial
-    score: 40
-    status: partial
+      details:
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   ci_cd_config:
     details:
-      ci_cd_found:
-      - GitHub Actions
-      issues: []
+      details:
+        branch: gamma
+        ci_files_found:
+        - .github/workflows
+        has_commits: true
+        is_git_repo: true
+        score: 100
+        status: pass
       score: 100
       status: pass
     score: 100
     status: pass
   ci_cd_documentation:
     details:
-      ci_cd_docs_found:
-      - CONTRIBUTING.md
-      issues: []
+      details:
+        ci_cd_docs_found: 0
+        issues:
+        - rule: Missing CI/CD documentation
+          severity: low
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  circular_dependencies:
+    details:
+      details:
+        cycles: []
+        score: 100
+        status: pass
       score: 100
       status: pass
     score: 100
     status: pass
   cli_documentation:
     details:
-      exists: true
-      score: 100
-      sections_found:
-      - Usage
-      - Arguments
-      - Examples
-      sections_missing: []
-      status: pass
-    score: 100
-    status: pass
-  code_quality_pylint:
-    details:
-      issues: []
-      score: 100
-      status: pass
-    score: 100
-    status: pass
+      details:
+        file: CLI.md
+        issues:
+        - details: 'Missing: Purpose'
+          fix: 'Add sections: Purpose'
+          rule: Missing sections
+          severity: medium
+        score: 66
+        status: partial
+      score: 66
+      status: partial
+    score: 66
+    status: partial
   configuration:
     details:
-      config_exists: false
+      details:
+        config_exists: false
+        score: 0
+        status: fail
       score: 0
       status: fail
     score: 0
     status: fail
+  data_clumps:
+    details:
+      details:
+        data_clump_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   dependency_strategy:
     details:
-      external_imports: 141
-      info: 'Hint: 64 GitVein projects available but not used: PyQt5Pandas, apig,
-        asolutionfor, axn, basicbot...'
-      internal_import_details:
-      - file: mindot/metrologic.py
-        module: mindot.core
-        project: mindot
-      - file: mindot/metrologic.py
-        module: mindot.core
-        project: mindot
-      - file: mindot/cli.py
-        module: mindot
-        project: mindot
-      - file: mindot/senbot.py
-        module: mindot.core
-        project: mindot
-      - file: mindot/senbot.py
-        module: mindot.core
-        project: mindot
-      - file: mindot/senbot.py
-        module: mindot.core
-        project: mindot
-      - file: mindot/senbot.py
-        module: mindot.core
-        project: mindot
-      - file: mindot/senbot.py
-        module: mindot.core
-        project: mindot
-      - file: mindot/senbot.py
-        module: mindot.core
-        project: mindot
-      - file: mindot/senbot.py
-        module: mindot.core
-        project: mindot
-      internal_imports: 23
-      internal_projects_used:
-      - mindot
-      leverage_score: 14.02
-      score: 100
-      status: pass
-      total_imports: 164
-    score: 100
-    status: pass
+      details:
+        issues: []
+        leverage_percent: 0
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
   documentation:
     details:
-      missing: []
-      present:
-      - README.md
-      - CHANGES.md
-      - STATE.md
-      - CONTRIBUTING.md
+      details:
+        issues: []
+        score: 100
+        status: pass
       score: 100
       status: pass
     score: 100
     status: pass
-  duplicate_files:
+  duplicate_filenames:
     details:
-      duplicate_count: 0
-      score: 100
+      details:
+        duplicate_count: 1
+        issues:
+        - paths:
+          - tests/test_core.py
+          - tests/test_mindot/test_core.py
+          rule: 'Duplicate filename: test_core.py'
+          severity: medium
+        score: 90
+        status: pass
+      score: 90
       status: pass
-    score: 100
+    score: 90
     status: pass
   error_handling:
     details:
-      bare_excepts: 10
-      generic_excepts: 18
-      issues:
-      - fix: Replace bare except with specific exception types
-        rule: 'Bare excepts found: 10'
-        severity: high
-      - fix: Use specific exception types instead of Exception
-        rule: 'Generic Exception excepts found: 18'
-        severity: medium
-      proper_try_except: 5
-      score: 30
-      status: partial
-    score: 30
-    status: partial
+      details:
+        bare_except_count: 0
+        broad_except_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  external_dependencies_declared:
+    details:
+      details:
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  feature_envy:
+    details:
+      details:
+        feature_envy_count: 12
+        issues:
+        - fix: Move method to the class it uses most
+          items:
+          - class: TriggerRule
+            envy_of: data
+            file: mindot/rules.py
+            foreign_calls: 7
+            method: from_dict
+            own_calls: 0
+          - class: TriggerEngine
+            envy_of: rule_data
+            file: mindot/rules.py
+            foreign_calls: 6
+            method: load_config
+            own_calls: 2
+          - class: TriggerEngine
+            envy_of: rule
+            file: mindot/rules.py
+            foreign_calls: 6
+            method: check_ingest
+            own_calls: 1
+          - class: TriggerEngine
+            envy_of: rule
+            file: mindot/rules.py
+            foreign_calls: 6
+            method: check_search
+            own_calls: 1
+          - class: EnsembleDecisionMethod
+            envy_of: context
+            file: mindot/engines.py
+            foreign_calls: 6
+            method: evaluate
+            own_calls: 1
+          rule: 'Feature envy detected: 12 methods'
+          severity: medium
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
   file_sizes:
     details:
-      large_file_count: 0
-      score: 75
-      small_file_count: 8
-      status: partial
-    score: 75
-    status: partial
+      details:
+        issues: []
+        large_file_count: 0
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   git_workflow:
     details:
-      branch: orin-ws
-      has_commits: true
-      is_git_repo: true
+      details:
+        details:
+          branch: gamma
+          branches:
+            local: []
+            remote: []
+          commit_count: 62
+          commits: []
+          contributors: []
+          is_repo: true
+          remotes: {}
+          root: /mnt/iverse/SB/3_Functions/Projects/MindOT/3_Work/1_DELTA/mindot
+          status: {}
+          tags: []
+        issues:
+        - file: null
+          line: null
+          message: No git remote configured
+          type: low
+        score: 85
+        status: pass
+      score: 85
+      status: pass
+    score: 85
+    status: pass
+  god_class:
+    details:
+      details:
+        god_class_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  import_cycle:
+    details:
+      details:
+        bad_import_files: 2
+        issues: []
+        score: 100
       score: 100
       status: pass
     score: 100
     status: pass
   import_organization:
     details:
-      has_isort_config: false
-      issues:
-      - fix: Add isort configuration to pyproject.toml or .isort.cfg
-        rule: No isort configuration found
-        severity: low
-      potential_misordered: 0
-      score: 75
-      status: partial
-    score: 75
-    status: partial
-  kiss_dry:
-    details:
-      duplicate_warnings: 0
-      magic_numbers_found: 0
+      details:
+        issues: []
+        score: 100
+        status: pass
       score: 100
       status: pass
     score: 100
+    status: pass
+  internal_project_paths:
+    details:
+      details:
+        issues:
+        - fix: Move internal projects out of integration paths
+          rule: 'Internal project path violation: tests/test_mindot/test_integration.py'
+          severity: medium
+        score: 90
+        status: pass
+        violations: 1
+      score: 90
+      status: pass
+    score: 90
     status: pass
   lambda_antipattern:
     details:
-      antipattern_count: 0
-      issues: []
-      score: 100
+      details:
+        issues:
+        - fix: Use named functions instead of complex lambdas
+          items:
+          - file: mindot/models.py
+            line: 104
+          rule: 'Lambda anti-patterns detected: 1 instances'
+          severity: medium
+        lambda_count: 1
+        score: 95
+        status: pass
+      score: 95
       status: pass
-      total_lambdas: 16
-    score: 100
+    score: 95
     status: pass
   license_dependencies:
     details:
-      issues:
-      - fix: Replace with MIT-licensed alternatives
-        packages:
-        - Babel (BSD License)
-        - Flask (BSD-3-Clause)
-        - GitPython (BSD-3-Clause)
-        - ImageIO (BSD-2-Clause)
-        - Jinja2 (BSD License)
-        rule: 'Non-MIT licenses: 315/594'
-        severity: high
-      - fix: Verify license manually or remove dependency
-        packages:
-        - PyAudio
-        - apturl
-        - command-not-found
-        - cupshelpers
-        - distro-info
-        rule: 'Unknown licenses: 16/594'
-        severity: high
-      mit_percentage: 44.3
-      score: 80
-      status: pass
-      tools_available:
-      - pip-licenses
-      tools_checked:
-      - fossa
-      - safety
-      - pip-licenses
-      - dependency-check
-    score: 80
-    status: pass
+      details:
+        issues: []
+        score: 0.0
+        status: fail
+      score: 0.0
+      status: fail
+    score: 0.0
+    status: fail
   licenses:
     details:
-      issues: []
+      details:
+        issues: []
+        score: 100
+        status: pass
       score: 100
       status: pass
     score: 100
     status: pass
   logging:
     details:
-      print_files:
-      - mindot_cli.py
-      - test_integration.py
-      print_statements: 39
-      score: 75
-      status: partial
-      uses_logging: true
-      uses_logma: false
-    score: 75
-    status: partial
+      details:
+        detection_criteria:
+          files_checked: All .py files in project
+          pass_condition: Must have kahndor.logma import (standard logging or print()
+            = fail)
+          pattern: from\s+ogma\.logma\s+import|import\s+ogma\.logma
+        issues:
+        - count: 5
+          fix: Replace 5 print() with kahndor.logma
+          rule: print() statements found
+          severity: critical
+        print_statements: 5
+        score: 90
+        status: pass
+        uses_logma: false
+      score: 90
+      status: pass
+    score: 90
+    status: pass
+  long_method:
+    details:
+      details:
+        issues: []
+        long_method_count: 0
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  memory:
+    details:
+      details:
+        checks:
+          efficiency_issues: 0
+          large_objects: 0
+          potential_leaks: 0
+          resource_management: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  message_chains:
+    details:
+      details:
+        chain_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   mkdocs_mkdocstrings:
     details:
-      docs_directory: true
-      has_index_md: true
-      has_mkdocstrings: true
-      issues: []
-      mkdocs_config: mkdocs.yml
+      details:
+        issues: []
+        score: 100
+        status: pass
       score: 100
       status: pass
     score: 100
     status: pass
   module_cli_coverage:
     details:
-      cli_commands:
-      - ab_test
-      - advanced
-      - bayesian
-      - core
-      - decompose
-      - glain
-      - integration
-      - learning
-      - logging
-      - mcda
-      - methods
-      - metrologic
-      - models
-      - owl
-      - rules
-      - senbot
-      - simulation
-      - stakeholder
-      - trees
-      context:
-        actual: 18/19 modules have CLI commands (94%)
-        description: Ensures every module has a corresponding CLI command for accessibility
-        dimension: module_cli_coverage
-        expected: All modules should have CLI commands (100% coverage at 80% threshold)
-        fix_guidance: 'Add CLI commands for: cli. Map each module to a CLI command
-          in cli.py using subparsers.add_parser(''cli'').'
-        what_it_tests: Whether each Python module in the package has a matching CLI
-          command entry point
-        why_partial_or_fail: 'Modules missing CLI commands: cli. Available CLI commands
-          found: ab_test, advanced, bayesian, core, decompose, glain, integration,
-          learning, logging, mcda, methods, metrologic, models, owl, rules, senbot,
-          simulation, stakeholder, trees. Each module should have either: (1) a matching
-          @cli.command()/@app.command() decorator, (2) a subparsers.add_parser() call
-          matching the module name, or (3) a cmd_XXX function in cli.py that maps
-          to the module.'
-      covered_modules: 18
-      issues:
-      - available_cli_commands:
-        - rules
-        - glain
-        - metrologic
-        - senbot
-        - ab_test
-        - core
-        - integration
-        - learning
-        - logging
-        - bayesian
-        - owl
-        - decompose
-        - trees
-        - stakeholder
-        - models
-        - methods
-        - mcda
-        - simulation
-        - advanced
-        covered_modules:
-        - rules
-        - senbot
-        - ab_test
-        - mcda
-        - trees
-        - stakeholder
-        - core
-        - simulation
-        - metrologic
-        - advanced
-        - glain
-        - integration
-        - models
-        - learning
-        - methods
-        - logging
-        - bayesian
-        - owl
-        fix: 'Add CLI commands for: cli'
-        rule: 'CLI coverage: 18/19 modules'
-        severity: medium
-        uncovered_modules:
-        - cli
-      module_list:
-      - ab_test
-      - advanced
-      - bayesian
-      - cli
-      - core
-      - glain
-      - integration
-      - learning
-      - logging
-      - mcda
-      - methods
-      - metrologic
-      - models
-      - owl
-      - rules
-      - senbot
-      - simulation
-      - stakeholder
-      - trees
-      score: 94
-      status: pass
-      total_modules: 19
-      uncovered_modules: 1
-    score: 94
-    status: pass
+      details:
+        issues:
+        - rule: No CLI found
+          severity: low
+        score: 50
+        status: partial
+      score: 50
+      status: partial
+    score: 50
+    status: partial
+  parallel_inheritance:
+    details:
+      details:
+        issues:
+        - fix: Consider merging hierarchies or using composition
+          items:
+          - class: TestCLI
+            locations:
+            - tests/test_core.py
+            - tests/test_mindot.py
+          - class: OptionWeigher
+            locations:
+            - mindot/bayesian.py
+            - mindot/mcda.py
+          - class: Decision
+            locations:
+            - mindot/mindot.py
+            - mindot/decisions.py
+          - class: DecisionCriterion
+            locations:
+            - mindot/mindot.py
+            - mindot/decisions.py
+          - class: Method
+            locations:
+            - mindot/mindot.py
+            - mindot/models.py
+          - class: Model
+            locations:
+            - mindot/mindot.py
+            - mindot/models.py
+          rule: 'Parallel inheritance detected: 6 classes'
+          severity: medium
+        parallel_inheritance_count: 6
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
   pii_secrets:
     details:
-      files_with_secrets: 0
-      findings: []
+      details:
+        details:
+          files_with_secrets: 0
+          findings: []
+          score: 100
+          secrets_found: 0
+          status: pass
+        score: 100
+        status: pass
       score: 100
-      secrets_found: 0
+      status: pass
+    score: 100
+    status: pass
+  private_leak:
+    details:
+      details:
+        issues: []
+        private_leak_count: 0
+        score: 100
+        status: pass
+      score: 100
       status: pass
     score: 100
     status: pass
   readme_quality:
     details:
-      issues: []
+      details:
+        issues:
+        - rule: 'Missing section: Project overview'
+          severity: medium
+        - rule: 'Missing section: Quick start'
+          severity: medium
+        score: 60
+        status: partial
       score: 60
-      sections_found:
-      - installation
-      - usage
-      - features
-      sections_required:
-      - installation
-      - usage
-      - features
       status: partial
-      word_count: 118
     score: 60
     status: partial
   security_bandit:
     details:
       details:
-        files_scanned: 25
-        high: 0
-        low: 38
-        medium: 0
-        total: 38
-      issues: []
-      score: 80
+        issues:
+        - fix: 'Install bandit: pip install bandit'
+          rule: Bandit not installed
+          severity: high
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  security_internal:
+    details:
+      details:
+        findings: []
+        score: 100
+        status: pass
+      score: 100
       status: pass
-    score: 80
+    score: 100
     status: pass
   security_ruff:
     details:
-      issues: []
-      score: 80
+      details:
+        issues:
+        - fix: 'Install ruff: pip install ruff'
+          rule: Ruff not installed
+          severity: high
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  speed:
+    details:
+      details:
+        checks:
+          builtin_optimizations: 0
+          efficiency_issues: 0
+          inefficient_loops: 0
+          string_concatenation: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
       status: pass
-    score: 80
+    score: 100
     status: pass
   structure:
     details:
-      missing_dirs: []
-      missing_files: []
-      present_dirs:
-      - docs
-      - test_mindot
-      - tests
-      - mindot
-      - src
-      present_files:
-      - mindot_cli.py
-      - CLI.md
-      - test_integration.py
-      - pyproject.toml
-      - STATE.md
-      - CONTRIBUTING.md
-      - pytest.ini
-      - README.md
-      - mkdocs.yml
-      - CHANGES.md
-      - mindot_config.yaml
-      - LICENSE
-      - PROJECT_TRACKER.yaml
+      details:
+        issues: []
+        score: 100
+        status: pass
       score: 100
       status: pass
     score: 100
+    status: pass
+  switch_abuse:
+    details:
+      details:
+        issues:
+        - fix: Use polymorphism or a mapping instead of complex if-else
+          items:
+          - count: 6
+            file: mindot/rules.py
+            function: _parse_glain_rules
+            var: key
+          rule: 'Switch abuse detected: 1 instances'
+          severity: medium
+        score: 90
+        status: pass
+        switch_abuse_count: 1
+      score: 90
+      status: pass
+    score: 90
     status: pass
   testing:
     details:
-      score: 50
+      details:
+        coverage: 25.0
+        files_with_tests: 3
+        score: 90
+        status: pass
+        test_dir: tests
+        test_file_count: 10
+        total_source_files: 12
+      score: 90
       status: pass
-      test_dir: tests
-      test_file_count: 5
-    score: 50
-    status: pass
-  todo_tracking:
-    details:
-      issues: []
-      score: 100
-      status: pass
-      todo_count: 0
-    score: 100
-    status: pass
-  try_except_imports:
-    details:
-      issues: []
-      score: 100
-      status: pass
-      violation_count: 0
-    score: 100
+    score: 90
     status: pass
   type_annotations:
     details:
-      annotated_functions: 114
-      annotation_percentage: 41.6
-      issues:
-      - fix: Add type hints to function signatures and return types
-        rule: 'Type annotation coverage: 41.6%'
-        severity: medium
-      score: 80
-      status: pass
-      total_functions: 274
-    score: 80
-    status: pass
-  type_check_pyright:
-    details:
-      issues: []
+      details:
+        issues: []
+        score: 100
+        status: pass
+        total_functions: 212
+        typed_functions: 130
+        untyped_functions: 82
       score: 100
       status: pass
     score: 100
     status: pass
   wrapper_antipattern:
     details:
-      issues: []
+      details:
+        issues: []
+        score: 100
+        status: pass
+        wrapper_count: 4
       score: 100
       status: pass
-      total_functions: 269
-      wrapper_count: 0
     score: 100
     status: pass
-overall_score: 84.92
+overall_score: 76.16
 project: mindot
 summary:
-  failing: 2
-  gitvein_projects_available: 65
-  passing: 24
-  total_dimensions: 32
+  failing: 8
+  partial: 3
+  passing: 31
+  total_auditors: 9
+  total_dimensions: 42
 versions:
-  project: 24e7927
+  project: 0862b92
   project_status: dirty
-  project_uncommitted_changes: 10
-  sasquatch: unknown
+  project_uncommitted_changes: 1
+  sasquatch: a0fd9d5
