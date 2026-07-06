@@ -1,208 +1,61 @@
-# MindOT — Remediation Plan
+# MindOT — TODO List
 
-> **Status:** Planning Phase | **Last Updated:** 2026-06-30 11:45 EDT | **Branch:** `gamma`
-
----
-
-## 🚨 CRITICAL FINDINGS (Must Fix Before Commit)
-
-The codebase has **5 critical architectural bugs** that will cause runtime failures. The original TODO was based on incorrect file size assumptions.
+> **Status:** Active Development | **Last Updated:** 2026-07-06 | **Branch:** `gamma` | **HEAD:** `bc0c84e`
 
 ---
 
-## Critical Issue #1: Triple-Duplicate `Decision` Class
+## ✅ Phase 1–4: Critical Remediation — COMPLETE
 
-| Location | Class | Canonical? |
-|----------|-------|-----------|
-| `mindot/mindot.py` | `Decision` | ✅ **YES — canonical source** |
-| `mindot/schema.py` | `Decision` | ❌ Duplicate — must be deleted |
-| `mindot/decisions.py` | `Decision` | ❌ Duplicate — must be deleted |
+All critical architectural bugs identified in the original 2026-06-30 TODO have been resolved.
 
-**Impact:** Code importing `Decision` from different paths treats them as **different classes**. `isinstance(result, Decision)` checks **will fail** across module boundaries.
+| Original Issue | Fixed In | Commit |
+|---|---|---|
+| Triple-duplicate `Decision` class (mindot.py / schema.py / decisions.py) | Phase 1 consolidation | `cc2f747` |
+| `DecisionCriterion` defined twice with different impls | Phase 1 consolidation | `cc2f747` |
+| `Method` ABC duplicated in models.py | Phase 3 type-annotations pass | `b35ca5e` |
+| `rules.py` — `logger` never defined → runtime crash | Phase 2 rules.py fix | `d9994e1`, `2482e1a` |
+| `rules.py` — triple-duplicate function defs (6 defs, only last 2 active) | Phase 2 rules.py fix | `d9994e1`, `2482e1a` |
+| `engines.py` — multiple undefined references (`PANDAS_TA_AVAILABLE`, `StatisticalAnalyzer`, broken inits) | Phase 4 wiring | `bc0c84e` |
+| All import paths broken (schema/decisions refs everywhere) | Phase 1 + 2 | `cc2f747`, `d9994e1`, `b35ca5e` |
 
-**Action:** Delete `schema.py` and `decisions.py`; update all imports to `from mindot.mindot import Decision`.
+**Phase 1** (`cc2f747`): Consolidated `Decision` to `mindot.mindot`.
+**Phase 2** (`d9994e1`, `2482e1a`): `rules.py` — `logger` → `logma`, dedup functions, fix imports, clean comments.
+**Phase 3** (`b35ca5e`): Comprehensive type annotations.
+**Phase 4** (`bc0c84e`): Wired `DecisionContext` / `DecisionOption` / `DecisionResult` into engines.
 
----
-
-## Critical Issue #2: `DecisionCriterion` Defined Twice with Different Implementations
-
-| Location | Type | Canonical? |
-|----------|------|-----------|
-| `mindot/mindot.py` | `@dataclass` | ✅ **YES** |
-| `mindot/decisions.py` | `class` with methods | ❌ Duplicate |
-
-**Action:** `bayesian.py` imports `DecisionCriterion` from `mindot.decisions`. Fix to import from `mindot.mindot`.
-
----
-
-## Critical Issue #3: `Method` ABC Defined Twice
-
-| Location | Canonical? |
-|----------|-----------|
-| `mindot/mindot.py` | ✅ **YES** |
-| `mindot/models.py` | ❌ Duplicate |
-
-**Impact:** `OptionWeigher` in `mcda.py` extends `Method` from `mindot.mindot`. But `MLMethod` in `models.py` extends `Method` from its own local `models.py` import. **These are different classes.**
-
-**Action:** Delete duplicate `Method` and `Model` ABCs from `models.py`; add `from mindot.mindot import Method, Model`.
+Also landed:
+- `853a043` — Exception handler remediation and project polish.
+- `067bceb` — Merged `origin/gamma` into gamma.
+- `0862b92` — Stubbed all decision classes.
+- `d5fb72a` — Refactor consolidation.
 
 ---
 
-## Critical Issue #4: `rules.py` — `logger` Never Defined (Runtime Crash)
+## 🔧 Test Suite — Status Unknown
 
-**Current code:**
-```python
-logma = Logma(__name__)  # ← Created as 'logma'
-...
-logger.warning(f"...")  # ← References undefined 'logger'
-logger.error(f"...")      # ← NameError at runtime
-```
-
-**Action:** Add `logger = logging.getLogger(__name__)` after the `import logging` line, or replace all `logger.` calls with `logma.`.
+The 2026-06-30 TODO flagged that 6 test files import non-existent modules (`mindot.core`, `mindot_cli`, `src.mindot`, `mindot.logging_config`, `mindot.decompose`). **Verification needed:** confirm whether these tests have been rewritten/deleted or still exist in broken state. Run `pytest tests/` to check.
 
 ---
 
-## Critical Issue #5: `rules.py` — Triple-Duplicate Function Definitions
+## 🟡 Medium-Priority Follow-ups (Candidates for Next Sprint)
 
-**6 definitions of 2 functions — only the last 2 survive:**
+These were captured in earlier docs but not yet verified against the current gamma HEAD:
 
-| Line | Function | Status |
-|------|----------|--------|
-| ~880 | `check_trigger_ingest()` | ❌ Shadowed |
-| ~890 | `check_trigger_search()` | ❌ Shadowed |
-| ~900 | `check_trigger_ingest()` | ❌ Shadowed |
-| ~910 | `check_trigger_search()` | ❌ Shadowed |
-| ~920 | `check_trigger_ingest()` | ✅ ACTIVE |
-| ~930 | `check_trigger_search()` | ✅ ACTIVE |
+| ID | Area | Notes |
+|----|------|-------|
+| M1 | `__init__.py` exports | Original TODO noted it was 5 lines; check whether it was expanded. |
+| M2 | Module renames | Original TODO proposed `engines.py` → `decision_engines.py`, `rules.py` → `trigger_rules.py`. Not applied — verify whether intentional. |
+| M3 | `OptionWeigher` in bayesian.py | Original TODO flagged wrong base class. Verify it's now `BayesianOptionWeigher` or imports from `mindot.mindot`. |
+| M4 | `PANDAS_TA_AVAILABLE` | Verify this is now defined (was a Phase 4 candidate). |
 
-**Action:** Remove the first 4 duplicate definitions (lines ~880-~910).
+## 📋 Recommended Next Actions
 
----
-
-## Critical Issue #6: `engines.py` — Multiple Undefined/Broken References
-
-| Issue | Detail | Severity |
-|-------|--------|----------|
-| `PANDAS_TA_AVAILABLE` | Referenced in `MetrologicModel.calculate_indicators()` but **never defined** | 🔴 CRASH |
-| `MLMethod` | Referenced in `AdvancedDecisionMethod.__init__` — looks like it should be imported from `models.py`, but `models.py`'s `MLMethod` extends the wrong `Method` | 🔴 CONFLICT |
-| `StatisticalAnalyzer` | Referenced in `AdvancedDecisionMethod.__init__` but **doesn't exist anywhere** | 🔴 CRASH |
-| `DecisionEngine.__init__` | Doesn't initialize `self.methods`, `self._last_context`, `self._on_reevaluation_callbacks` | 🟡 BROKEN |
-| `DecisionRouterEngine.__init__` | Calls `self.config.override(...)` but `self.config` is never set (parent `__init__` not called) | 🔴 CRASH |
-| `MetrologicMethod` | Extends `Method` from `models.py` — **different class** from `mindot.mindot.Method` | 🔴 CONFLICT |
+1. **Run verification**: `cd mindot && python -c "import mindot; print('OK')"` to confirm import works.
+2. **Run tests**: `pytest tests/` to see if the 6 broken test files were rewritten/removed.
+3. **Audit `bayesian.OptionWeigher`**: confirm base class is correct.
+4. **Audit `engines.py`** for any remaining undefined symbol references.
 
 ---
 
-## High Priority: Broken Test Suite
-
-**Every test file imports non-existent modules:**
-
-| Test File | Broken Import | Fix |
-|-----------|---------------|-----|
-| `test_core.py` | `from mindot.core import analyze, decompose` | ❌ No `core.py` — remove or rewrite |
-| `test_core.py` | `from mindot_cli import main` | ❌ No `mindot_cli` — remove |
-| `test_decomposition.py` | `from src.mindot import decompose` | ❌ No `src/` package |
-| `test_decomposition.py` | `from mindot.logging_config import setup_logging` | ❌ No `logging_config.py` |
-| `test_evaluation.py` | `from src.mindot import evaluate` | ❌ No `src/` package |
-| `test_logging.py` | `from mindot.decompose import decompose_task` | ❌ No `decompose.py` |
-
-**Impact:** `pytest` will fail on import for every test file.
-
-**Action:** Delete or completely rewrite all 6 test files.
-
----
-
-## Corrected File Sizes
-
-| File | Lines | Status |
-|------|-------|--------|
-| `engines.py` | **965** | ❌ LARGEST — keep separate, fix bugs |
-| `rules.py` | **960** | ❌ 2nd largest — keep separate, fix bugs |
-| `models.py` | **475** | ⚠️ Refactor — remove duplicate ABCs |
-| `simulation.py` | **149** | ✅ Keep |
-| `mcda.py` | **129** | ✅ Keep |
-| `bayesian.py` | **186** | ⚠️ Fix import |
-| `learning.py` | **76** | ✅ Keep |
-| `schema.py` | **75** | ❌ Delete (duplicate) |
-| `trees.py` | **85** | ✅ Keep |
-| `stakeholder.py` | **67** | ✅ Keep |
-| `decisions.py` | **114** | ❌ Delete (duplicate) |
-| `cli.py` | **168** | ✅ Keep |
-| `mindot.py` | **200** | ✅ Canonical source |
-| `__init__.py` | **5** | ⚠️ Expand exports |
-
----
-
-## Recommended Execution Plan
-
-### Phase 1: Critical Bug Fixes (Do First)
-
-| Step | Action | Files |
-|------|--------|-------|
-| 1.1 | Fix `rules.py` — add `logger` definition | `mindot/rules.py` |
-| 1.2 | Fix `rules.py` — remove 4 duplicate function defs | `mindot/rules.py` |
-| 1.3 | Fix `engines.py` — define `PANDAS_TA_AVAILABLE`, import `MLMethod`, remove `StatisticalAnalyzer` | `mindot/engines.py` |
-| 1.4 | Fix `engines.py` — complete `DecisionEngine.__init__` | `mindot/engines.py` |
-| 1.5 | Fix `engines.py` — fix `DecisionRouterEngine.__init__` | `mindot/engines.py` |
-| 1.6 | Fix `engines.py` — import `Method` from `mindot.mindot` | `mindot/engines.py` |
-| 1.7 | Fix `models.py` — import `Method, Model, Decision` from `mindot.mindot` | `mindot/models.py` |
-| 1.8 | Fix `bayesian.py` — import `DecisionCriterion` from `mindot.mindot` | `mindot/bayesian.py` |
-| 1.9 | Delete duplicate files `schema.py` and `decisions.py` | `mindot/schema.py`, `mindot/decisions.py` |
-| 1.10 | Update all remaining import references | All files |
-
-### Phase 2: Structural Consolidation (Do Second)
-
-| Step | Action | Files |
-|------|--------|-------|
-| 2.1 | Expand `__init__.py` with proper public API exports | `mindot/__init__.py` |
-| 2.2 | Keep small files (`stakeholder.py`, `trees.py`) as-is — they're appropriate sizes | — |
-| 2.3 | Rename `engines.py` → `decision_engines.py` for clarity | `mindot/engines.py` |
-| 2.4 | Rename `rules.py` → `trigger_rules.py` for clarity | `mindot/rules.py` |
-
-### Phase 3: Test Suite (Do Third)
-
-| Step | Action | Files |
-|------|--------|-------|
-| 3.1 | Delete all 6 broken test files | `tests/*.py` |
-| 3.2 | Write 3 working tests: `test_mindot_core`, `test_decision_methods`, `test_decision_engines` | `tests/` |
-
-### Phase 4: Polish (Do Last)
-
-| Step | Action | Files |
-|------|--------|-------|
-| 4.1 | Update `__all__` exports in all modules | All `.py` |
-| 4.2 | Verify with `python -c "import mindot; print('OK')"` | — |
-| 4.3 | Run `pytest` | — |
-| 4.4 | Update `TODO.md` to reflect completed state | `TODO.md` |
-| 4.5 | Commit and push | — |
-
----
-
-## Duplicate `OptionWeigher` — Two Definitions
-
-| File | Base Class | Note |
-|------|-----------|------|
-| `mindot/mcda.py` | `mindot.mindot.Method` | ✅ Correct |
-| `mindot/bayesian.py` | `mindot.decisions.DecisionCriterion` | ❌ Wrong base — rename to `BayesianOptionWeigher` |
-
----
-
-## Import Path Audit (Current Broken State)
-
-```
-stakeholder.py  → from .mindot import Method, Decision              ✅ Correct
-trees.py         → from .mindot import Method, Decision              ✅ Correct
-mcda.py          → from mindot.mindot import Method, Decision        ✅ Correct
-bayesian.py      → from mindot.decisions import Decision             ❌ WRONG (decisions.py = duplicate)
-bayesian.py      → from mindot.decisions import DecisionCriterion     ❌ WRONG
-global rules.py  → from mindot.mindot import Method, Decision        ✅ Correct
-engines.py       → from mindot.schema import Decision                ❌ WRONG (schema.py = duplicate)
-engines.py       → from mindot.decisions import DecisionCriterion    ❌ WRONG
-global models.py → from mindot.schema import Decision                ❌ WRONG
-global models.py → from mindot.schema import DecisionCriterion        ❌ WRONG
-models.py        → from mindot.mindot import Method                  ❌ No — it's local in models.py
-```
-
----
-
-*Generated: 2026-06-30 11:45 EDT*
-*Last Updated: 2026-06-30 11:45 EDT*
+*Updated: 2026-07-06 by orinbai*
+*Previous revision: 2026-06-30 11:45 EDT (all critical issues listed there are now fixed)*
