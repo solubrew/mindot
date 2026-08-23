@@ -1,0 +1,738 @@
+agent: m3rl1n
+analysis:
+  counts:
+    files: 19
+    python_files: 1
+    python_lines: 0
+    test_files: 0
+audit_date: '1785192358.1384346'
+dimensions:
+  base_class_duplication:
+    details:
+      details:
+        issues: []
+        score: 100
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  changelog_tracking:
+    details:
+      details:
+        issues:
+        - fix: Create CHANGES.md
+          rule: Missing CHANGES.md
+          severity: medium
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  ci_cd_config:
+    details:
+      details:
+        branch: delta
+        ci_files_found: []
+        has_commits: true
+        is_git_repo: true
+        score: 50
+        status: partial
+      score: 50
+      status: partial
+    score: 50
+    status: partial
+  ci_cd_documentation:
+    details:
+      details:
+        ci_cd_docs_found: 0
+        issues:
+        - rule: Missing CI/CD documentation
+          severity: low
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  circular_dependencies:
+    details:
+      details:
+        cycles: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  cli_documentation:
+    details:
+      details:
+        file: CLI.md
+        issues:
+        - fix: Create CLI.md with purpose, usage, arguments, examples
+          rule: CLI.md required
+          severity: critical
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  configuration:
+    details:
+      details:
+        config_file: pyproject.toml
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  data_clumps:
+    details:
+      details:
+        data_clump_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  dependency_strategy:
+    details:
+      details:
+        external_imports: 0
+        info: 'Hint: 27 GitVein projects available but not used: condor, eaglis, glain,
+          goalt, kahndor...'
+        internal_import_details: []
+        internal_imports: 0
+        internal_projects_used: []
+        leverage_score: 0
+        score: 10
+        status: fail
+        total_imports: 0
+      score: 10
+      status: fail
+    score: 10
+    status: fail
+  documentation:
+    details:
+      details:
+        issues:
+        - fix: Create docs/ directory
+          rule: Missing docs/ directory
+          severity: low
+        - fix: Add meaningful content to README.md
+          rule: README.md is empty or too short
+          severity: low
+        score: 75
+        status: partial
+      score: 75
+      status: partial
+    score: 75
+    status: partial
+  duplicate_filenames:
+    details:
+      details:
+        duplicate_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  embedded_todos:
+    details:
+      details:
+        count: 0
+        examples: []
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  error_handling:
+    details:
+      details:
+        bare_except_count: 0
+        broad_except_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  external_dependencies_declared:
+    details:
+      details:
+        issues:
+        - No dependencies declared
+        - No optional dependencies declared
+        score: 60
+        status: partial
+      score: 60
+      status: partial
+    score: 60
+    status: partial
+  feature_envy:
+    details:
+      details:
+        feature_envy_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  file_sizes:
+    details:
+      details:
+        issues: []
+        large_file_count: 0
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  git_workflow:
+    details:
+      details:
+        details:
+          branch: delta
+          branches:
+            local: []
+            remote: []
+          commit_count: 1
+          commits: []
+          contributors: []
+          is_repo: true
+          remotes: {}
+          root: /mnt/iverse/SB/3_Functions/Projects/MindOT/3_Work/1_DELTA/mindot
+          status: {}
+          tags: []
+        issues:
+        - file: null
+          line: null
+          message: Missing .gitignore
+          type: medium
+        - file: null
+          line: null
+          message: No git remote configured
+          type: low
+        score: 60
+        status: partial
+      score: 60
+      status: partial
+    score: 60
+    status: partial
+  god_class:
+    details:
+      details:
+        god_class_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  import_cycle:
+    details:
+      details:
+        bad_import_files: 0
+        issues: []
+        score: 100
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  import_organization:
+    details:
+      details:
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  internal_project_paths:
+    details:
+      details:
+        issues: []
+        score: 100
+        status: pass
+        violations: 0
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  lambda_antipattern:
+    details:
+      details:
+        issues: []
+        lambda_count: 0
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  license_dependencies:
+    details:
+      details:
+        issues:
+        - No license declarations found
+        score: 80
+        status: pass
+      score: 80
+      status: pass
+    score: 80
+    status: pass
+  licenses:
+    details:
+      details:
+        issues:
+        - Missing LICENSE file
+        - No license in pyproject.toml
+        score: 50
+        status: partial
+      score: 50
+      status: partial
+    score: 50
+    status: partial
+  logging:
+    details:
+      details:
+        detection_criteria:
+          files_checked: All .py files in project
+          pass_condition: Must have kahndor.logma import (standard logging or print()
+            = fail)
+          pattern: from\s+kahndor\.logma\s+import|import\s+kahndor\.logma
+        issues: []
+        print_locations: []
+        print_statements: 0
+        score: 100
+        status: pass
+        uses_logma: false
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  logging_coverage:
+    details:
+      details:
+        examples:
+          silent_classes: []
+          unused_logma: []
+        issues: []
+        score: 100
+        silent_classes: 0
+        status: pass
+        unused_logma_files: 0
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  long_method:
+    details:
+      details:
+        issues: []
+        long_method_count: 0
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  memory:
+    details:
+      details:
+        checks:
+          efficiency_issues: 0
+          large_objects: 0
+          potential_leaks: 0
+          resource_management: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  message_chains:
+    details:
+      details:
+        chain_count: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  mkdocs_mkdocstrings:
+    details:
+      details:
+        issues:
+        - rule: Missing mkdocs.yml
+          severity: low
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  module_cli_coverage:
+    details:
+      details:
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  not_implemented:
+    details:
+      details:
+        count: 0
+        examples: []
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  note_comments:
+    details:
+      details:
+        count: 0
+        examples: []
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  parallel_inheritance:
+    details:
+      details:
+        issues: []
+        parallel_inheritance_count: 0
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  pii_secrets:
+    details:
+      details:
+        details:
+          files_with_secrets: 0
+          findings: []
+          score: 100
+          secrets_found: 0
+          status: pass
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  platform_conditionals:
+    details:
+      details:
+        details:
+          conditionals: []
+          files_with_excessive_checks: 0
+          issues: []
+          score: 100
+          status: pass
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  platform_specific_imports:
+    details:
+      details:
+        details:
+          issues: []
+          score: 100
+          status: pass
+          violation_count: 0
+          violations: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  private_leak:
+    details:
+      details:
+        issues: []
+        private_leak_count: 0
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  python_version_floor:
+    details:
+      details:
+        details:
+          issues:
+          - file: pyproject.toml
+            fix: Add requires-python = '>=3.8' to [project] section
+            line: null
+            message: No minimum Python version specified (requires-python missing)
+            severity: medium
+          requires_python: null
+          score: 50
+          status: partial
+        score: 50
+        status: partial
+      score: 50
+      status: partial
+    score: 50
+    status: partial
+  readme_quality:
+    details:
+      details:
+        issues:
+        - rule: 'Missing section: Project overview'
+          severity: medium
+        - rule: 'Missing section: Quick start'
+          severity: medium
+        - rule: 'Missing section: Development'
+          severity: medium
+        - rule: 'Missing section: Usage'
+          severity: medium
+        - rule: 'Missing section: Installation'
+          severity: medium
+        score: 50
+        status: partial
+      score: 50
+      status: partial
+    score: 50
+    status: partial
+  security_bandit:
+    details:
+      details:
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  security_internal:
+    details:
+      details:
+        findings: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  security_oidc:
+    details:
+      details:
+        findings: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  security_post_install:
+    details:
+      details:
+        findings: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  security_ruff:
+    details:
+      details:
+        issues:
+        - fix: 'Install ruff: pip install ruff'
+          rule: Ruff not installed
+          severity: high
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  speed:
+    details:
+      details:
+        checks:
+          builtin_optimizations: 0
+          efficiency_issues: 0
+          inefficient_loops: 0
+          string_concatenation: 0
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  structure:
+    details:
+      details:
+        issues:
+        - files:
+          - setup.py
+          fix: Move .py files into submodules within the package directory
+          rule: 'Python files at project root (forbidden): 1 files'
+          severity: critical
+        - expected: mindot/
+          fix: Create mindot/ directory
+          rule: Missing project directory
+          severity: high
+        - fix: Create docs/ directory
+          rule: Missing docs/ directory
+          severity: low
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
+  switch_abuse:
+    details:
+      details:
+        issues: []
+        score: 100
+        status: pass
+        switch_abuse_count: 0
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  testing:
+    details:
+      details:
+        coverage: 0
+        files_with_tests: 0
+        score: 15
+        status: partial
+        test_dir: tests
+        test_file_count: 0
+        total_source_files: 0
+      score: 15
+      status: partial
+    score: 15
+    status: partial
+  todo_tracking:
+    details:
+      details:
+        files_with_todos: 0
+        issues: []
+        score: 100
+        status: pass
+        total_todos: 0
+        worst_offenders: []
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  type_annotations:
+    details:
+      details:
+        issues: []
+        score: 100
+        status: pass
+        total_functions: 0
+        typed_functions: 0
+        untyped_functions: 0
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  unfinished_code:
+    details:
+      details:
+        empty_methods: 0
+        examples: []
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  wrapper_antipattern:
+    details:
+      details:
+        issues: []
+        score: 100
+        status: pass
+        wrapper_count: 0
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+overall_score: 70.24
+project: mindot
+rubric:
+  audit_overall: 80.24
+  categories: []
+  max_points: 0
+  percentage: 0.0
+  rubric_name: 06a67e01-ed05-74d9-8000-5191035ef597
+  rubric_score: 0
+  rubric_version: '1.0'
+  score_difference: -80.24
+  total_points: 0
+  weighted_score: 0
+summary:
+  failing: 7
+  partial: 8
+  passing: 38
+  tasks_created: 16
+  total_auditors: 11
+  total_dimensions: 53
+test_execution:
+  duration_seconds: 0.11699986457824707
+  project_score: 0.0
+  report_file: /mnt/iverse/SB/3_Functions/Projects/MindOT/3_Work/1_DELTA/mindot/FALCON_TEST.yaml
+  results:
+    tests_failed: 0
+    tests_passed: 0
+    tests_run: 0
+    tests_skipped: 0
+  runner: falcon
+  score_adjustment: -10
+  score_threshold: 80.0
+  should_run: true
+  status: skipped
+  status_message: -10% penalty (0 tests ran)
+  timestamp: ''
+versions:
+  project: b404147
+  project_status: dirty
+  project_uncommitted_changes: 1
+  sasquatch: unknown
