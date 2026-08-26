@@ -1,11 +1,11 @@
-agent: m3rl1n
+agent: seuss
 analysis:
   counts:
-    files: 19
-    python_files: 1
-    python_lines: 0
-    test_files: 0
-audit_date: '1785192358.1384346'
+    files: 55
+    python_files: 25
+    python_lines: 4111
+    test_files: 10
+audit_date: '1783050003.8544347'
 dimensions:
   base_class_duplication:
     details:
@@ -19,29 +19,27 @@ dimensions:
   changelog_tracking:
     details:
       details:
-        issues:
-        - fix: Create CHANGES.md
-          rule: Missing CHANGES.md
-          severity: medium
-        score: 0
-        status: fail
-      score: 0
-      status: fail
-    score: 0
-    status: fail
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   ci_cd_config:
     details:
       details:
-        branch: delta
-        ci_files_found: []
+        branch: gamma
+        ci_files_found:
+        - .github/workflows
         has_commits: true
         is_git_repo: true
-        score: 50
-        status: partial
-      score: 50
-      status: partial
-    score: 50
-    status: partial
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
   ci_cd_documentation:
     details:
       details:
@@ -70,25 +68,26 @@ dimensions:
       details:
         file: CLI.md
         issues:
-        - fix: Create CLI.md with purpose, usage, arguments, examples
-          rule: CLI.md required
-          severity: critical
+        - details: 'Missing: Purpose'
+          fix: 'Add sections: Purpose'
+          rule: Missing sections
+          severity: medium
+        score: 66
+        status: partial
+      score: 66
+      status: partial
+    score: 66
+    status: partial
+  configuration:
+    details:
+      details:
+        config_exists: false
         score: 0
         status: fail
       score: 0
       status: fail
     score: 0
     status: fail
-  configuration:
-    details:
-      details:
-        config_file: pyproject.toml
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
   data_clumps:
     details:
       details:
@@ -103,40 +102,17 @@ dimensions:
   dependency_strategy:
     details:
       details:
-        external_imports: 0
-        info: 'Hint: 27 GitVein projects available but not used: condor, eaglis, glain,
-          goalt, kahndor...'
-        internal_import_details: []
-        internal_imports: 0
-        internal_projects_used: []
-        leverage_score: 0
-        score: 10
+        issues: []
+        leverage_percent: 0
+        score: 0
         status: fail
-        total_imports: 0
-      score: 10
+      score: 0
       status: fail
-    score: 10
+    score: 0
     status: fail
   documentation:
     details:
       details:
-        issues:
-        - fix: Create docs/ directory
-          rule: Missing docs/ directory
-          severity: low
-        - fix: Add meaningful content to README.md
-          rule: README.md is empty or too short
-          severity: low
-        score: 75
-        status: partial
-      score: 75
-      status: partial
-    score: 75
-    status: partial
-  duplicate_filenames:
-    details:
-      details:
-        duplicate_count: 0
         issues: []
         score: 100
         status: pass
@@ -144,17 +120,21 @@ dimensions:
       status: pass
     score: 100
     status: pass
-  embedded_todos:
+  duplicate_filenames:
     details:
       details:
-        count: 0
-        examples: []
-        issues: []
-        score: 100
+        duplicate_count: 1
+        issues:
+        - paths:
+          - tests/test_core.py
+          - tests/test_mindot/test_core.py
+          rule: 'Duplicate filename: test_core.py'
+          severity: medium
+        score: 90
         status: pass
-      score: 100
+      score: 90
       status: pass
-    score: 100
+    score: 90
     status: pass
   error_handling:
     details:
@@ -171,19 +151,6 @@ dimensions:
   external_dependencies_declared:
     details:
       details:
-        issues:
-        - No dependencies declared
-        - No optional dependencies declared
-        score: 60
-        status: partial
-      score: 60
-      status: partial
-    score: 60
-    status: partial
-  feature_envy:
-    details:
-      details:
-        feature_envy_count: 0
         issues: []
         score: 100
         status: pass
@@ -191,6 +158,51 @@ dimensions:
       status: pass
     score: 100
     status: pass
+  feature_envy:
+    details:
+      details:
+        feature_envy_count: 12
+        issues:
+        - fix: Move method to the class it uses most
+          items:
+          - class: TriggerRule
+            envy_of: data
+            file: mindot/rules.py
+            foreign_calls: 7
+            method: from_dict
+            own_calls: 0
+          - class: TriggerEngine
+            envy_of: rule_data
+            file: mindot/rules.py
+            foreign_calls: 6
+            method: load_config
+            own_calls: 2
+          - class: TriggerEngine
+            envy_of: rule
+            file: mindot/rules.py
+            foreign_calls: 6
+            method: check_ingest
+            own_calls: 1
+          - class: TriggerEngine
+            envy_of: rule
+            file: mindot/rules.py
+            foreign_calls: 6
+            method: check_search
+            own_calls: 1
+          - class: EnsembleDecisionMethod
+            envy_of: context
+            file: mindot/engines.py
+            foreign_calls: 6
+            method: evaluate
+            own_calls: 1
+          rule: 'Feature envy detected: 12 methods'
+          severity: medium
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
   file_sizes:
     details:
       details:
@@ -206,11 +218,11 @@ dimensions:
     details:
       details:
         details:
-          branch: delta
+          branch: gamma
           branches:
             local: []
             remote: []
-          commit_count: 1
+          commit_count: 62
           commits: []
           contributors: []
           is_repo: true
@@ -221,18 +233,14 @@ dimensions:
         issues:
         - file: null
           line: null
-          message: Missing .gitignore
-          type: medium
-        - file: null
-          line: null
           message: No git remote configured
           type: low
-        score: 60
-        status: partial
-      score: 60
-      status: partial
-    score: 60
-    status: partial
+        score: 85
+        status: pass
+      score: 85
+      status: pass
+    score: 85
+    status: pass
   god_class:
     details:
       details:
@@ -247,7 +255,7 @@ dimensions:
   import_cycle:
     details:
       details:
-        bad_import_files: 0
+        bad_import_files: 2
         issues: []
         score: 100
       score: 100
@@ -267,48 +275,54 @@ dimensions:
   internal_project_paths:
     details:
       details:
-        issues: []
-        score: 100
+        issues:
+        - fix: Move internal projects out of integration paths
+          rule: 'Internal project path violation: tests/test_mindot/test_integration.py'
+          severity: medium
+        score: 90
         status: pass
-        violations: 0
-      score: 100
+        violations: 1
+      score: 90
       status: pass
-    score: 100
+    score: 90
     status: pass
   lambda_antipattern:
     details:
       details:
+        issues:
+        - fix: Use named functions instead of complex lambdas
+          items:
+          - file: mindot/models.py
+            line: 104
+          rule: 'Lambda anti-patterns detected: 1 instances'
+          severity: medium
+        lambda_count: 1
+        score: 95
+        status: pass
+      score: 95
+      status: pass
+    score: 95
+    status: pass
+  license_dependencies:
+    details:
+      details:
         issues: []
-        lambda_count: 0
+        score: 0.0
+        status: fail
+      score: 0.0
+      status: fail
+    score: 0.0
+    status: fail
+  licenses:
+    details:
+      details:
+        issues: []
         score: 100
         status: pass
       score: 100
       status: pass
     score: 100
     status: pass
-  license_dependencies:
-    details:
-      details:
-        issues:
-        - No license declarations found
-        score: 80
-        status: pass
-      score: 80
-      status: pass
-    score: 80
-    status: pass
-  licenses:
-    details:
-      details:
-        issues:
-        - Missing LICENSE file
-        - No license in pyproject.toml
-        score: 50
-        status: partial
-      score: 50
-      status: partial
-    score: 50
-    status: partial
   logging:
     details:
       details:
@@ -316,31 +330,19 @@ dimensions:
           files_checked: All .py files in project
           pass_condition: Must have kahndor.logma import (standard logging or print()
             = fail)
-          pattern: from\s+kahndor\.logma\s+import|import\s+kahndor\.logma
-        issues: []
-        print_locations: []
-        print_statements: 0
-        score: 100
+          pattern: from\s+ogma\.logma\s+import|import\s+ogma\.logma
+        issues:
+        - count: 5
+          fix: Replace 5 print() with kahndor.logma
+          rule: print() statements found
+          severity: critical
+        print_statements: 5
+        score: 90
         status: pass
         uses_logma: false
-      score: 100
+      score: 90
       status: pass
-    score: 100
-    status: pass
-  logging_coverage:
-    details:
-      details:
-        examples:
-          silent_classes: []
-          unused_logma: []
-        issues: []
-        score: 100
-        silent_classes: 0
-        status: pass
-        unused_logma_files: 0
-      score: 100
-      status: pass
-    score: 100
+    score: 90
     status: pass
   long_method:
     details:
@@ -382,60 +384,64 @@ dimensions:
   mkdocs_mkdocstrings:
     details:
       details:
+        issues: []
+        score: 100
+        status: pass
+      score: 100
+      status: pass
+    score: 100
+    status: pass
+  module_cli_coverage:
+    details:
+      details:
         issues:
-        - rule: Missing mkdocs.yml
+        - rule: No CLI found
           severity: low
+        score: 50
+        status: partial
+      score: 50
+      status: partial
+    score: 50
+    status: partial
+  parallel_inheritance:
+    details:
+      details:
+        issues:
+        - fix: Consider merging hierarchies or using composition
+          items:
+          - class: TestCLI
+            locations:
+            - tests/test_core.py
+            - tests/test_mindot.py
+          - class: OptionWeigher
+            locations:
+            - mindot/bayesian.py
+            - mindot/mcda.py
+          - class: Decision
+            locations:
+            - mindot/mindot.py
+            - mindot/decisions.py
+          - class: DecisionCriterion
+            locations:
+            - mindot/mindot.py
+            - mindot/decisions.py
+          - class: Method
+            locations:
+            - mindot/mindot.py
+            - mindot/models.py
+          - class: Model
+            locations:
+            - mindot/mindot.py
+            - mindot/models.py
+          rule: 'Parallel inheritance detected: 6 classes'
+          severity: medium
+        parallel_inheritance_count: 6
         score: 0
         status: fail
       score: 0
       status: fail
     score: 0
     status: fail
-  module_cli_coverage:
-    details:
-      details:
-        issues: []
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
-  not_implemented:
-    details:
-      details:
-        count: 0
-        examples: []
-        issues: []
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
-  note_comments:
-    details:
-      details:
-        count: 0
-        examples: []
-        issues: []
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
-  parallel_inheritance:
-    details:
-      details:
-        issues: []
-        parallel_inheritance_count: 0
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
   pii_secrets:
     details:
       details:
@@ -445,36 +451,6 @@ dimensions:
           score: 100
           secrets_found: 0
           status: pass
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
-  platform_conditionals:
-    details:
-      details:
-        details:
-          conditionals: []
-          files_with_excessive_checks: 0
-          issues: []
-          score: 100
-          status: pass
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
-  platform_specific_imports:
-    details:
-      details:
-        details:
-          issues: []
-          score: 100
-          status: pass
-          violation_count: 0
-          violations: []
         score: 100
         status: pass
       score: 100
@@ -492,25 +468,6 @@ dimensions:
       status: pass
     score: 100
     status: pass
-  python_version_floor:
-    details:
-      details:
-        details:
-          issues:
-          - file: pyproject.toml
-            fix: Add requires-python = '>=3.8' to [project] section
-            line: null
-            message: No minimum Python version specified (requires-python missing)
-            severity: medium
-          requires_python: null
-          score: 50
-          status: partial
-        score: 50
-        status: partial
-      score: 50
-      status: partial
-    score: 50
-    status: partial
   readme_quality:
     details:
       details:
@@ -519,49 +476,26 @@ dimensions:
           severity: medium
         - rule: 'Missing section: Quick start'
           severity: medium
-        - rule: 'Missing section: Development'
-          severity: medium
-        - rule: 'Missing section: Usage'
-          severity: medium
-        - rule: 'Missing section: Installation'
-          severity: medium
-        score: 50
+        score: 60
         status: partial
-      score: 50
+      score: 60
       status: partial
-    score: 50
+    score: 60
     status: partial
   security_bandit:
     details:
       details:
-        issues: []
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
+        issues:
+        - fix: 'Install bandit: pip install bandit'
+          rule: Bandit not installed
+          severity: high
+        score: 0
+        status: fail
+      score: 0
+      status: fail
+    score: 0
+    status: fail
   security_internal:
-    details:
-      details:
-        findings: []
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
-  security_oidc:
-    details:
-      details:
-        findings: []
-        score: 100
-        status: pass
-      score: 100
-      status: pass
-    score: 100
-    status: pass
-  security_post_install:
     details:
       details:
         findings: []
@@ -602,62 +536,45 @@ dimensions:
   structure:
     details:
       details:
-        issues:
-        - files:
-          - setup.py
-          fix: Move .py files into submodules within the package directory
-          rule: 'Python files at project root (forbidden): 1 files'
-          severity: critical
-        - expected: mindot/
-          fix: Create mindot/ directory
-          rule: Missing project directory
-          severity: high
-        - fix: Create docs/ directory
-          rule: Missing docs/ directory
-          severity: low
-        score: 0
-        status: fail
-      score: 0
-      status: fail
-    score: 0
-    status: fail
-  switch_abuse:
-    details:
-      details:
         issues: []
         score: 100
         status: pass
-        switch_abuse_count: 0
       score: 100
       status: pass
     score: 100
     status: pass
+  switch_abuse:
+    details:
+      details:
+        issues:
+        - fix: Use polymorphism or a mapping instead of complex if-else
+          items:
+          - count: 6
+            file: mindot/rules.py
+            function: _parse_glain_rules
+            var: key
+          rule: 'Switch abuse detected: 1 instances'
+          severity: medium
+        score: 90
+        status: pass
+        switch_abuse_count: 1
+      score: 90
+      status: pass
+    score: 90
+    status: pass
   testing:
     details:
       details:
-        coverage: 0
-        files_with_tests: 0
-        score: 15
-        status: partial
-        test_dir: tests
-        test_file_count: 0
-        total_source_files: 0
-      score: 15
-      status: partial
-    score: 15
-    status: partial
-  todo_tracking:
-    details:
-      details:
-        files_with_todos: 0
-        issues: []
-        score: 100
+        coverage: 25.0
+        files_with_tests: 3
+        score: 90
         status: pass
-        total_todos: 0
-        worst_offenders: []
-      score: 100
+        test_dir: tests
+        test_file_count: 10
+        total_source_files: 12
+      score: 90
       status: pass
-    score: 100
+    score: 90
     status: pass
   type_annotations:
     details:
@@ -665,21 +582,9 @@ dimensions:
         issues: []
         score: 100
         status: pass
-        total_functions: 0
-        typed_functions: 0
-        untyped_functions: 0
-      score: 100
-      status: pass
-    score: 100
-    status: pass
-  unfinished_code:
-    details:
-      details:
-        empty_methods: 0
-        examples: []
-        issues: []
-        score: 100
-        status: pass
+        total_functions: 212
+        typed_functions: 130
+        untyped_functions: 82
       score: 100
       status: pass
     score: 100
@@ -690,49 +595,21 @@ dimensions:
         issues: []
         score: 100
         status: pass
-        wrapper_count: 0
+        wrapper_count: 4
       score: 100
       status: pass
     score: 100
     status: pass
-overall_score: 70.24
+overall_score: 76.16
 project: mindot
-rubric:
-  audit_overall: 80.24
-  categories: []
-  max_points: 0
-  percentage: 0.0
-  rubric_name: 06a67e01-ed05-74d9-8000-5191035ef597
-  rubric_score: 0
-  rubric_version: '1.0'
-  score_difference: -80.24
-  total_points: 0
-  weighted_score: 0
 summary:
-  failing: 7
-  partial: 8
-  passing: 38
-  tasks_created: 16
-  total_auditors: 11
-  total_dimensions: 53
-test_execution:
-  duration_seconds: 0.11699986457824707
-  project_score: 0.0
-  report_file: /mnt/iverse/SB/3_Functions/Projects/MindOT/3_Work/1_DELTA/mindot/FALCON_TEST.yaml
-  results:
-    tests_failed: 0
-    tests_passed: 0
-    tests_run: 0
-    tests_skipped: 0
-  runner: falcon
-  score_adjustment: -10
-  score_threshold: 80.0
-  should_run: true
-  status: skipped
-  status_message: -10% penalty (0 tests ran)
-  timestamp: ''
+  failing: 8
+  partial: 3
+  passing: 31
+  total_auditors: 9
+  total_dimensions: 42
 versions:
-  project: b404147
+  project: 0862b92
   project_status: dirty
   project_uncommitted_changes: 1
-  sasquatch: unknown
+  sasquatch: a0fd9d5
