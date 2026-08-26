@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mindot"
 version = "0.0.1"
-description = "Mind of Thesis Decision Engine"
+description = "Mind of Theseus Decision Engine"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 license = {text = "MIT"}
